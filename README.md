@@ -1,0 +1,132 @@
+# AI Portfolio
+
+个人求职作品集：**Cloudflare Pages（前端）+ Vercel Python Functions（FastAPI 后端）+ ToioTo 模型网关（OpenAI 兼容）**。
+
+## 架构
+
+```
+访客浏览器
+   │  HTTPS
+   ▼
+Cloudflare Pages（frontend/ 静态站，全球 CDN）
+   │  fetch  ${apiBase}/api/chat
+   ▼
+Vercel Python Functions（backend/main.py，FastAPI）
+   │  POST /chat/completions（OpenAI 兼容）
+   ▼
+ToioTo 网关  https://api-c.reqtoken.com/v1
+```
+
+- 前端没有任何构建步骤，纯 HTML / CSS / JS。
+- 后端一个 FastAPI 应用：`/api/health`、`/api/models`、`/api/chat`。
+- 所有配置走环境变量，核心代码不绑定任何平台专有 API —— 以后可以整套搬到自己的服务器（只改 `apiBase` 和 `TOIOTO_BASE_URL`）。
+
+## 目录
+
+```
+ai-portfolio/
+├─ frontend/              # → Cloudflare Pages
+│  ├─ index.html
+│  ├─ styles.css
+│  ├─ app.js
+│  ├─ config.js           # 名字 / 邮箱 / GitHub / apiBase 都在这里改
+│  ├─ favicon.svg
+│  └─ _headers
+├─ backend/               # → Vercel（Root Directory 选 backend）
+│  ├─ main.py             # FastAPI 入口（Vercel 自动识别 main.py 里的 app）
+│  ├─ config.py           # 环境变量
+│  ├─ llm.py              # ToioTo 客户端
+│  ├─ requirements.txt
+│  ├─ requirements-dev.txt
+│  ├─ vercel.json
+│  ├─ .env.example
+│  └─ tests/
+└─ README.md
+```
+
+## 本地运行
+
+```powershell
+cd backend
+# 首次：创建虚拟环境并安装依赖（已建好 .venv 可跳过前两行）
+D:\python3_12_10\python.exe -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+# 配置密钥：复制 .env.example 为 .env，填入 TOIOTO_API_KEY
+Copy-Item .env.example .env
+
+# 启动（本地会自动顺带托管 ../frontend）
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+```
+
+打开 <http://127.0.0.1:8000> 即可看到页面和在线 Demo；接口文档在 <http://127.0.0.1:8000/api/docs>。
+
+跑测试：
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/health` | 健康检查 |
+| GET | `/api/models` | 可选文本模型列表 + 默认模型 |
+| POST | `/api/chat` | 对话转发（白名单模型、长度限制、每 IP 每 10 分钟 30 次） |
+| GET | `/api/docs` | Swagger 文档 |
+
+`POST /api/chat` 示例：
+
+```json
+{
+  "model": "gpt-5.6-luna",
+  "messages": [{ "role": "user", "content": "你好" }]
+}
+```
+
+## 环境变量（backend）
+
+| 变量 | 必填 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `TOIOTO_API_KEY` | 是 | — | ToioTo 分组密钥（sk-...） |
+| `TOIOTO_BASE_URL` | 否 | `https://api-c.reqtoken.com/v1` | 备用：api-a / api-b |
+| `CORS_ORIGINS` | 否 | `*` | 允许的前端来源，逗号分隔；上线后建议收紧到自己的域名 |
+| `RATE_LIMIT_PER_10MIN` | 否 | `30` | 每 IP 每 10 分钟对话上限，`0` 为不限 |
+| `MAX_TOKENS` | 否 | `512` | 单次回答最大 token 数 |
+| `CHAT_MODELS` | 否 | 14 个文本模型 | 逗号分隔的自定义白名单 |
+| `DEFAULT_MODEL` | 否 | `gpt-6.3-astra` | 默认模型 |
+| `SERVE_FRONTEND` | 否 | 本地 `1` / Vercel `0` | 是否顺带托管 `frontend/` |
+
+## 上线
+
+### 1）后端 → Vercel
+
+1. 把本目录推到 GitHub 仓库（先 `git init` + commit + push）。
+2. <https://vercel.com/new> → Import 该仓库。
+3. **Root Directory** 选 `backend`（框架会自动识别为 FastAPI，其他保持默认）。
+4. **Environment Variables** 添加：
+   - `TOIOTO_API_KEY` = 你的 sk-...
+   - `CORS_ORIGINS` = `https://<你的 pages 域名>.pages.dev`（先用 `*` 也行，拿到正式域名后改回来）
+5. Deploy，得到 `https://<project>.vercel.app`。
+6. 验证：`GET https://<project>.vercel.app/api/health` 应返回 `{"status":"ok"}`。
+
+### 2）前端 → Cloudflare Pages
+
+1. 打开 `frontend/config.js`，把 `apiBase` 改成上一步的 Vercel 地址（如 `https://ai-portfolio-api.vercel.app`），顺便填好 `name`、`email`、`github`，提交并推送。
+2. Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git → 选仓库。
+3. Build command 留空，Build output directory 填 `frontend`。
+4. Deploy，得到 `https://<project>.pages.dev`。
+5. 回 Vercel 把 `CORS_ORIGINS` 改成 `https://<project>.pages.dev`（如有自定义域名一并加上），Redeploy。
+
+### 3）自定义域名（可选）
+
+域名几十元/年；在 Cloudflare 添加域名 → 按提示把域名的 NS 改到 Cloudflare → Pages 项目 → Custom domains → 添加 `www.你的域名` → 再回 Vercel 把新域名加进 `CORS_ORIGINS`。
+
+> 备注：大陆访问 `*.vercel.app` / `*.pages.dev` 的线路偶尔不稳定，绑定自己的域名（走 Cloudflare 节点）会好很多。
+
+## 后续路线（升级路径）
+
+- **DB**：Neon Postgres + pgvector —— 给「检验报告解读 RAG」存文档切块和向量；用 `DATABASE_URL` 环境变量接入，以后可原样搬回自己的服务器。
+- **Docker**：需要整体搬到腾讯云轻量时，给 `backend/` 加一个 Dockerfile 即可（依赖都在 requirements.txt 里）。
+- **换模型**：改 `TOIOTO_API_KEY` / `TOIOTO_BASE_URL` 即可，代码不用动。
