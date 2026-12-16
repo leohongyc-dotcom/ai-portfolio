@@ -445,6 +445,14 @@ async def register(
     request: Request, email: str, password: str, invitation_code: str | None, agree_terms: bool
 ) -> dict[str, Any]:
     email = normalize_email(email)
+    # 可选注册白名单（逗号分隔）。未配置时所有人可注册；配置后仅白名单邮箱可注册。
+    allowlist = {
+        item.strip().lower()
+        for item in _env(request, "REGISTER_ALLOWLIST").split(",")
+        if item.strip()
+    }
+    if allowlist and email not in allowlist:
+        raise HTTPException(status_code=403, detail="当前仅开放给指定邮箱注册。")
     validate_password(password)
     if not agree_terms:
         raise HTTPException(status_code=400, detail="请先阅读并同意服务条款与隐私政策。")

@@ -3,6 +3,13 @@
 
   function q(id) { return document.getElementById(id); }
 
+  // 登录/验证成功后的回跳地址：仅允许站内相对路径，防止开放重定向
+  function nextUrl() {
+    var next = new URLSearchParams(location.search).get("next");
+    if (next && /^\/(?!\/)/.test(next)) return next;
+    return "./index.html";
+  }
+
   var views = { signup: q("view-signup"), verify: q("view-verify"), signin: q("view-signin") };
   var currentEmail = "";
   var resendTimer = null;
@@ -147,7 +154,7 @@
         return setAlert(alertEl, result.message, "error");
       }
       setAlert(alertEl, "验证成功，正在跳转…", "ok");
-      setTimeout(function () { location.href = "./index.html"; }, 600);
+      setTimeout(function () { location.href = nextUrl(); }, 600);
     });
 
     var codeInput = q("verify-code");
@@ -204,7 +211,7 @@
         return setAlert(alertEl, result.message, "error");
       }
       setAlert(alertEl, "登录成功，正在跳转…", "ok");
-      setTimeout(function () { location.href = "./index.html"; }, 500);
+      setTimeout(function () { location.href = nextUrl(); }, 500);
     });
   }
 

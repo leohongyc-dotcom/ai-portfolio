@@ -25,19 +25,34 @@
     }
   }
 
-  window.AuthClient = {
-    me: function () {
-      return fetch("/api/auth/me", { credentials: "same-origin", signal: AbortSignal.timeout(8000) })
+  var mePromise = null;
+  var currentUser = null;
+
+  function fetchMe() {
+    if (!mePromise) {
+      mePromise = fetch("/api/auth/me", { credentials: "same-origin", signal: AbortSignal.timeout(8000) })
         .then(function (res) { return res.ok ? res.json() : { user: null }; })
-        .then(function (data) { return (data && data.user) || null; })
-        .catch(function () { return null; });
-    },
+        .then(function (data) {
+          currentUser = (data && data.user) || null;
+          return currentUser;
+        })
+        .catch(function () {
+          currentUser = null;
+          return null;
+        });
+    }
+    return mePromise;
+  }
+
+  window.AuthClient = {
+    me: fetchMe,
+    user: function () { return currentUser; },
     logout: function () {
       return fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(function () {});
     },
   };
 
-  window.AuthClient.me().then(render);
+  fetchMe().then(render);
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", function () {

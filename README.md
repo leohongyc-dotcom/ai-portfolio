@@ -90,7 +90,7 @@ Copy-Item .env.example .env
 | --- | --- | --- |
 | GET | `/api/health` | 健康检查 |
 | GET | `/api/models` | 可选文本模型列表 + 默认模型 |
-| POST | `/api/chat` | 对话转发（白名单模型、长度限制、每 IP 每 10 分钟 30 次） |
+| POST | `/api/chat` | 对话转发（**需登录**：校验会话 Cookie 与同源 Origin；白名单模型、长度限制、每账号每 10 分钟 20 条 / 每天 100 条 + 每 IP 兜底 30 条/10 分钟；未登录返回 401） |
 | GET | `/api/docs` | Swagger 文档 |
 | POST | `/api/auth/register` | 注册：校验邮箱/密码/邀请码/勾选条款，写入待验证账号并发送 6 位验证码 |
 | POST | `/api/auth/resend-code` | 重新发送验证码（60 秒冷却） |
@@ -127,6 +127,7 @@ Copy-Item .env.example .env
 - **会话**：随机 token 写入 HttpOnly Cookie `leo_session`（7 天，生产 HTTPS 下加 `Secure`），数据库只存 SHA-256 摘要。
 - **密码**：PBKDF2-HMAC-SHA256，100,000 次迭代 + 16 字节随机盐（Cloudflare Workers 的 WebCrypto 对迭代次数上限为 100,000，不能调高）。
 - **验证码**：6 位数字，10 分钟有效、一次性、最多错 5 次；数据库只存 `HMAC-SHA256(AUTH_SECRET, 用途:邮箱:验证码)`。
+- **AI 接口鉴权**：`/api/chat` 必须携带有效登录会话（HttpOnly Cookie），否则返回 401；同时校验同源 `Origin` 并做两层限流（D1 按账号：每 10 分钟 20 条、每天 100 条，可用 `CHAT_RATE_LIMIT_PER_10MIN` / `CHAT_RATE_LIMIT_PER_DAY` 调整；内存按 IP：每 10 分钟 30 条，`RATE_LIMIT_PER_10MIN`）。首页未登录时只显示「登录后使用 AI 对话」提示，不渲染输入框；登录/验证成功后支持通过 `next` 参数回到 `/#demo`。
 - **防护**：同 IP 每小时最多 30 次发码、同邮箱每天 10 次；登录失败 5 次锁定 15 分钟；写接口校验 `Origin` 同源。
 - **数据库（Cloudflare D1，Serverless SQLite）**，表结构见 `worker/migrations/0001_init.sql`：
 
@@ -146,6 +147,7 @@ Copy-Item .env.example .env
 | `RESEND_API_KEY` | 二选一 | Resend 发信 API key；`MAIL_FROM` 默认 `Leo Portfolio <onboarding@resend.dev>`，该测试发件人只能发给 Resend 账号本人邮箱，要发给任意访客需在 Resend 验证自己的域名 |
 | `BREVO_API_KEY` | 二选一 | Brevo 发信 API key；`MAIL_FROM` 填已在 Brevo 验证过的发件邮箱（如 `Leo Hong <leo.hongyc@gmail.com>`），免费版每天 300 封，无需域名即可发给任意访客 |
 | `AUTH_DEV_MODE` | 否 | `1` 时**不发真邮件**，验证码直接出现在注册接口响应的 `dev_code` 和页面上，仅用于开发/演示；拿到发信 key 后改成 `0` |
+| `REGISTER_ALLOWLIST` | 否 | 注册邮箱白名单（逗号分隔）；配置后仅白名单邮箱可注册（当前生产临时填了站长邮箱，防止开发模式被陌生人注册滥用 AI 接口；配好真实发信后删掉） |
 
 ### 上线登录体系
 

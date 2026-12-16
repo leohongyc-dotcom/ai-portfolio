@@ -205,9 +205,40 @@ async def list_models(request: Request) -> dict[str, object]:
     return {"default": default_model, "models": list(models)}
 
 
+async def _require_user(request: Request) -> dict[str, object]:
+    """AI 接口鉴权：必须携带有效的登录会话（HttpOnly Cookie）。"""
+    token = request.cookies.get(auth_service.COOKIE_NAME)
+    if not token:
+        raise HTTPException(status_code=401, detail="请先登录后再使用 AI 对话功能。")
+    row = await auth_service.get_user_by_session(request, token)
+    if row is None:
+        raise HTTPException(status_code=401, detail="登录状态已失效，请重新登录。")
+    return row
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
+    # 防 CSRF + 必须登录；未登录一律 401，不消耗模型额度
+    auth_service.check_origin(request)
+    user = await _require_user(request)
+
+    # 双层限流：进程内按 IP 兜底 + D1 按账号统计（跨实例生效）
     _check_rate_limit(request)
+    user_id = user.get("id")
+    limit_10min = _env_int(request, "CHAT_RATE_LIMIT_PER_10MIN", 20)
+    if limit_10min > 0 and not await auth_service.bump_rate_limit(
+        request, f"chat:user:{user_id}:10m", limit_10min, 600
+    ):
+        raise HTTPException(
+            status_code=429, detail=f"对话太频繁了：每 10 分钟最多 {limit_10min} 条，请稍后再试。"
+        )
+    limit_day = _env_int(request, "CHAT_RATE_LIMIT_PER_DAY", 100)
+    if limit_day > 0 and not await auth_service.bump_rate_limit(
+        request, f"chat:user:{user_id}:day", limit_day, 86400
+    ):
+        raise HTTPException(
+            status_code=429, detail=f"今天的对话次数已达上限（{limit_day} 条），请明天再试。"
+        )
 
     models, default_model = _models(request)
     model = payload.model or default_model

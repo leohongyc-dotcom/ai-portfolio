@@ -38,13 +38,19 @@
   var input = document.getElementById("chat-input");
   var sendBtn = document.getElementById("chat-send");
   var chips = document.getElementById("chips");
+  var demoBar = document.getElementById("demo-bar");
+  var loadingEl = document.getElementById("demo-loading");
+  var lockedPanel = document.getElementById("demo-locked");
+  var lockedText = document.getElementById("demo-locked-text");
 
   if (!modelSelect || !chatLog || !form) return;
 
   var history = []; // [{ role: "user" | "assistant", content: string }]
   var busy = false;
+  var authorized = false;
 
   function setStatus(text, state) {
+    if (!statusEl) return;
     statusEl.textContent = text;
     statusEl.dataset.state = state;
   }
@@ -85,11 +91,10 @@
       var data = await res.json();
       if (!Array.isArray(data.models) || !data.models.length) throw new Error("empty models");
       fillModels(data.models, data.default);
-      setStatus("API 已连接 · " + data.models.length + " 个模型可选", "ok");
+      setStatus("已登录 · API 已连接", "ok");
     } catch (err) {
-      // 后端没起（比如直接双击打开 html）时给几个兜底选项，发送时会给出明确报错
       fillModels(["gpt-6.3-astra", "gpt-6-luna", "gpt-5.6-luna"], "gpt-6.3-astra");
-      setStatus("API 未连接 — 本地请先启动后端（uvicorn main:app）", "down");
+      setStatus("API 未连接 — 请稍后再试", "down");
     }
   }
 
@@ -97,9 +102,38 @@
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
+  /* ---------- 登录态控制：未登录隐藏输入区，只展示登录提示 ---------- */
+  function setLocked(expired) {
+    authorized = false;
+    if (loadingEl) loadingEl.hidden = true;
+    if (demoBar) demoBar.hidden = true;
+    chatLog.hidden = true;
+    form.hidden = true;
+    if (chips) chips.hidden = true;
+    if (lockedPanel) lockedPanel.hidden = false;
+    if (expired && lockedText) {
+      lockedText.textContent = "登录状态已失效，请重新登录后继续对话。";
+    }
+  }
+
+  function setUnlocked() {
+    authorized = true;
+    if (loadingEl) loadingEl.hidden = true;
+    if (demoBar) demoBar.hidden = false;
+    chatLog.hidden = false;
+    form.hidden = false;
+    if (chips) chips.hidden = false;
+    if (lockedPanel) lockedPanel.hidden = true;
+    addBubble(
+      "assistant",
+      "你好 👋 我是这个站点的在线演示助手，回答由大模型实时生成。可以点下面推荐的问题，或者直接问我。"
+    );
+    loadModels();
+  }
+
   async function send(text) {
     var content = String(text || "").trim();
-    if (!content || busy) return;
+    if (!content || busy || !authorized) return;
 
     busy = true;
     sendBtn.disabled = true;
@@ -120,10 +154,18 @@
     try {
       var res = await fetch(apiBase + "/api/chat", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(75000)
       });
+      if (res.status === 401) {
+        // 会话过期或被踢下线：撤回本次输入并回到登录提示
+        pending.remove();
+        history.pop();
+        setLocked(true);
+        return;
+      }
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
         var detail = typeof data.detail === "string" ? data.detail : "请求失败（HTTP " + res.status + "）";
@@ -143,7 +185,7 @@
       busy = false;
       sendBtn.disabled = false;
       input.disabled = false;
-      input.focus();
+      if (authorized) input.focus();
     }
   }
 
@@ -167,10 +209,21 @@
     });
   }
 
-  /* ---------- 启动 ---------- */
-  addBubble(
-    "assistant",
-    "你好 👋 我是这个站点的在线演示助手，回答由大模型实时生成。可以点下面推荐的问题，或者直接问我。"
-  );
-  loadModels();
+  /* ---------- 启动：先确认登录态，再决定是否展示对话区 ---------- */
+  function boot() {
+    if (!window.AuthClient || !window.AuthClient.me) {
+      setLocked(false);
+      return;
+    }
+    window.AuthClient.me()
+      .then(function (user) {
+        if (user) setUnlocked();
+        else setLocked(false);
+      })
+      .catch(function () {
+        setLocked(false);
+      });
+  }
+
+  boot();
 })();
