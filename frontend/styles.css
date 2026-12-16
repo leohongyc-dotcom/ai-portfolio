@@ -454,6 +454,112 @@ select {
   font-size: 12.5px;
 }
 
+/* ---------- 登录 / 注册 ---------- */
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-auth {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.nav-auth:hover { background: var(--surface-soft); }
+.nav-user { display: inline-flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); max-width: 230px; white-space: nowrap; }
+.nav-user-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nav-logout {
+  font: inherit;
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+  flex: none;
+}
+.nav-logout:hover { color: var(--text); }
+
+.auth-page { min-height: 100vh; display: flex; flex-direction: column; }
+.auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 18px 16px; }
+.auth-box { width: 100%; max-width: 420px; }
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 30px 28px 26px;
+}
+.auth-title { margin: 0 0 6px; text-align: center; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+.auth-sub { margin: 0 0 22px; text-align: center; color: var(--muted); font-size: 0.9rem; word-break: break-all; }
+.auth-form { display: flex; flex-direction: column; gap: 15px; }
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.93rem;
+}
+.field input::placeholder { color: #a8a29e; }
+.field-hint { margin: 6px 0 0; font-size: 12px; color: var(--faint); }
+.field-hint.center { text-align: center; }
+.checkbox-row { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; line-height: 1.65; color: var(--muted); cursor: pointer; }
+.checkbox-row input { margin: 3px 0 0; accent-color: var(--text); }
+.btn-block { width: 100%; height: 44px; }
+.auth-alert {
+  display: none;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.auth-alert.show { display: block; }
+.auth-alert.error { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+.auth-alert.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+.code-input {
+  text-align: center;
+  letter-spacing: 10px;
+  padding-left: 10px !important;
+  font-family: var(--mono);
+  font-size: 22px !important;
+}
+.resend-row { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.resend-row button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.resend-row button:disabled { color: var(--faint); font-weight: 400; text-decoration: none; cursor: default; }
+.auth-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted); text-decoration: none; }
+.auth-back:hover { color: var(--text); }
+.auth-links { margin: 18px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.auth-links a { color: var(--text); font-weight: 600; text-decoration: none; }
+.auth-links a:hover { text-decoration: underline; }
+.auth-footer { margin: 18px 0 0; text-align: center; font-size: 12px; color: var(--faint); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 56px; padding-bottom: 20px; }
@@ -466,6 +572,8 @@ select {
   .container { padding: 0 18px; }
   .brand-role { display: none; }
   .nav { gap: 16px; font-size: 0.86rem; }
+  .nav-right { gap: 12px; }
+  .nav-user-email { max-width: 110px; }
   .bubble { max-width: 94%; }
   .chat-form { flex-direction: column; }
   .chat-form .btn { align-self: flex-end; }

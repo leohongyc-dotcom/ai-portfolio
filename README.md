@@ -21,7 +21,8 @@ ToioTo 网关  https://api-c.reqtoken.com/v1
 ```
 
 - 前端没有任何构建步骤，纯 HTML / CSS / JS。
-- 后端一个 FastAPI 应用：`/api/health`、`/api/models`、`/api/chat`。
+- 后端一个 FastAPI 应用：`/api/health`、`/api/models`、`/api/chat`，以及登录体系的 `/api/auth/*`。
+- 账号数据存放在 Cloudflare D1（Serverless SQLite），迁移脚本在 `worker/migrations/`。
 - 所有配置走环境变量，核心代码不绑定任何平台专有 API —— 以后可以整套搬到自己的服务器（只改 `apiBase` 和 `TOIOTO_BASE_URL`）。
 
 ## 目录
@@ -32,15 +33,21 @@ ai-portfolio/
 │  ├─ index.html
 │  ├─ styles.css
 │  ├─ app.js
-│  ├─ config.js           # 名字 / 邮箱 / GitHub / apiBase 都在这里改
+│  ├─ auth.html            # 登录 / 注册 / 邮箱验证码页
+│  ├─ auth.js
+│  ├─ auth-client.js       # 首页导航的登录态展示与退出
+│  ├─ config.js            # 名字 / 邮箱 / GitHub / apiBase 都在这里改
 │  ├─ favicon.svg
 │  └─ _headers
 ├─ worker/                # → Cloudflare Python Worker（当前上线方案）
-│  ├─ wrangler.jsonc      # Worker 配置：入口、静态资源目录、flags
+│  ├─ wrangler.jsonc      # Worker 配置：入口、静态资源目录、D1 绑定、vars
+│  ├─ migrations/         # D1 库表迁移
+│  │  └─ 0001_init.sql
 │  ├─ pyproject.toml      # Python 依赖（uv 管理）
 │  ├─ pylock.toml         # Pyodide 平台锁定的依赖版本
 │  └─ src/
 │     ├─ main.py          # FastAPI 应用 + workers.asgi 入口
+│     ├─ auth.py          # 密码哈希、验证码、会话、限流
 │     └─ llm.py           # ToioTo 客户端（用 Workers fetch 发 HTTPS 请求）
 ├─ backend/               # → Vercel（备选，Root Directory 选 backend）
 │  ├─ main.py             # FastAPI 入口（Vercel 自动识别 main.py 里的 app）
@@ -85,6 +92,12 @@ Copy-Item .env.example .env
 | GET | `/api/models` | 可选文本模型列表 + 默认模型 |
 | POST | `/api/chat` | 对话转发（白名单模型、长度限制、每 IP 每 10 分钟 30 次） |
 | GET | `/api/docs` | Swagger 文档 |
+| POST | `/api/auth/register` | 注册：校验邮箱/密码/邀请码/勾选条款，写入待验证账号并发送 6 位验证码 |
+| POST | `/api/auth/resend-code` | 重新发送验证码（60 秒冷却） |
+| POST | `/api/auth/verify-email` | 提交邮箱 + 验证码，验证成功后创建会话（HttpOnly Cookie） |
+| POST | `/api/auth/login` | 邮箱 + 密码登录（未验证邮箱返回 403） |
+| POST | `/api/auth/logout` | 退出并吊销当前会话 |
+| GET | `/api/auth/me` | 当前登录用户信息；未登录返回 `{"user": null}` |
 
 `POST /api/chat` 示例：
 
@@ -107,6 +120,44 @@ Copy-Item .env.example .env
 | `CHAT_MODELS` | 否 | 14 个文本模型 | 逗号分隔的自定义白名单 |
 | `DEFAULT_MODEL` | 否 | `gpt-6.3-astra` | 默认模型 |
 | `SERVE_FRONTEND` | 否 | 本地 `1` / Vercel `0` | 是否顺带托管 `frontend/` |
+
+## 登录体系（邮箱验证码 + 密码）
+
+- **页面**：`/auth`（`frontend/auth.html`），三个视图：注册（邮箱 / 密码 / 确认密码 / 可选邀请码 / 同意条款）→ 邮箱验证码（6 位、60 秒可重发）→ 登录。首页右上角自动显示「登录」或已登录邮箱 + 退出。
+- **会话**：随机 token 写入 HttpOnly Cookie `leo_session`（7 天，生产 HTTPS 下加 `Secure`），数据库只存 SHA-256 摘要。
+- **密码**：PBKDF2-HMAC-SHA256，100,000 次迭代 + 16 字节随机盐（Cloudflare Workers 的 WebCrypto 对迭代次数上限为 100,000，不能调高）。
+- **验证码**：6 位数字，10 分钟有效、一次性、最多错 5 次；数据库只存 `HMAC-SHA256(AUTH_SECRET, 用途:邮箱:验证码)`。
+- **防护**：同 IP 每小时最多 30 次发码、同邮箱每天 10 次；登录失败 5 次锁定 15 分钟；写接口校验 `Origin` 同源。
+- **数据库（Cloudflare D1，Serverless SQLite）**，表结构见 `worker/migrations/0001_init.sql`：
+
+| 表 | 作用 | 关键字段 |
+| --- | --- | --- |
+| `users` | 账号 | `email`（唯一、大小写不敏感）、`password_hash`、`status`（pending/active/disabled）、`email_verified_at`、`failed_login_count`、`locked_until`、`invitation_code` |
+| `email_verification_codes` | 邮箱验证码 | `email`、`purpose`（register/reset_password）、`code_hash`、`expires_at`、`attempts`、`consumed_at` |
+| `sessions` | 登录会话 | `token_hash`（主键）、`user_id`、`user_agent`、`ip_hash`、`expires_at`、`last_seen_at`、`revoked_at` |
+| `invitation_codes` | 邀请码 | `code`（唯一）、`max_uses`、`used_count`、`expires_at`；种子邀请码 `LEO2026`（1000 次） |
+| `rate_limits` | 接口限流 | `bucket`（主键，如 `send_code:ip:1.2.3.4`）、`window_start`、`count` |
+
+### 登录相关环境变量 / 密钥（worker）
+
+| 名称 | 必填 | 说明 |
+| --- | --- | --- |
+| `AUTH_SECRET` | 是 | 验证码 HMAC 与 IP 摘要用的签名密钥（`wrangler secret put AUTH_SECRET`，32 字节随机串） |
+| `RESEND_API_KEY` | 二选一 | Resend 发信 API key；`MAIL_FROM` 默认 `Leo Portfolio <onboarding@resend.dev>`，该测试发件人只能发给 Resend 账号本人邮箱，要发给任意访客需在 Resend 验证自己的域名 |
+| `BREVO_API_KEY` | 二选一 | Brevo 发信 API key；`MAIL_FROM` 填已在 Brevo 验证过的发件邮箱（如 `Leo Hong <leo.hongyc@gmail.com>`），免费版每天 300 封，无需域名即可发给任意访客 |
+| `AUTH_DEV_MODE` | 否 | `1` 时**不发真邮件**，验证码直接出现在注册接口响应的 `dev_code` 和页面上，仅用于开发/演示；拿到发信 key 后改成 `0` |
+
+### 上线登录体系
+
+```powershell
+cd worker
+npx wrangler d1 migrations apply ai-portfolio-db --remote   # 建表（只需做一次）
+npx wrangler secret put AUTH_SECRET                         # 粘贴一段随机长字符串
+npx wrangler secret put RESEND_API_KEY                      # 或 BREVO_API_KEY（拿到后配置）
+npx wrangler deploy                                         # 确认 wrangler.jsonc 里 AUTH_DEV_MODE 为 "0"
+```
+
+本地开发：在 `worker/.dev.vars` 中写 `AUTH_DEV_MODE=1` 与 `AUTH_SECRET=local-dev-secret-please-change`，`npx wrangler dev --port 8788` 后访问 <http://127.0.0.1:8788/auth>。
 
 ## 上线
 

@@ -9,5 +9,20 @@
   // 命中静态文件的请求不经过 Worker，其余请求（/api/*）才进入 FastAPI
   "assets": {
     "directory": "../frontend"
+  },
+  // 登录体系的数据库：Cloudflare D1（Serverless SQLite）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-portfolio-db",
+      "database_id": "4e5359e6-b1ef-4eed-a79b-4460e6cf3e83",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // 生产环境发信配置：发件人（Resend 需在后台验证该域名/邮箱）
+    "MAIL_FROM": "Leo Portfolio <onboarding@resend.dev>",
+    // 1 = 开发模式：不发真邮件，验证码直接出现在接口响应里；拿到 Resend/Brevo key 后改回 "0"
+    "AUTH_DEV_MODE": "1"
   }
 }

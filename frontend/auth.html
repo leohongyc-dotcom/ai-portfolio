@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 / 注册 · Leo · AI 全栈工程师</title>
+  <meta name="description" content="注册、邮箱验证码验证与登录。" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+  <script src="./auth-client.js" defer></script>
+  <script src="./auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./index.html">
+        <span data-site="name">Leo</span>
+        <span class="brand-role">AI 全栈工程师</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="./index.html">返回首页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-card">
+
+        <!-- 注册：邮箱 + 密码 + 确认密码 + 邀请码（可选）+ 同意条款 -->
+        <section id="view-signup" hidden>
+          <h1 class="auth-title">Create Account</h1>
+          <p class="auth-sub">注册账号，保存你在本站的对话与资料</p>
+          <form id="form-signup" class="auth-form" novalidate>
+            <div class="field">
+              <label for="signup-email">Email</label>
+              <input id="signup-email" type="email" autocomplete="email" placeholder="Enter your email" required />
+            </div>
+            <div class="field">
+              <label for="signup-password">Password</label>
+              <input id="signup-password" type="password" autocomplete="new-password" placeholder="Create a strong password" required minlength="6" />
+              <p class="field-hint">至少 6 位</p>
+            </div>
+            <div class="field">
+              <label for="signup-confirm">Confirm Password</label>
+              <input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Confirm your new password" required />
+            </div>
+            <div class="field">
+              <label for="signup-invite">Invitation Code (Optional)</label>
+              <input id="signup-invite" type="text" autocomplete="off" placeholder="Enter invitation code" />
+            </div>
+            <label class="checkbox-row">
+              <input id="signup-agree" type="checkbox" />
+              <span>我已阅读并同意《服务条款》《使用政策》《服务特定条款》和《隐私政策》</span>
+            </label>
+            <div id="signup-alert" class="auth-alert" role="alert"></div>
+            <button class="btn primary btn-block" type="submit" id="signup-submit">Continue</button>
+          </form>
+          <p class="auth-links">Already have an account? <a href="#" data-goto="signin">Sign In</a></p>
+        </section>
+
+        <!-- 邮箱验证码 -->
+        <section id="view-verify" hidden>
+          <h1 class="auth-title">Verify Your Email</h1>
+          <p class="auth-sub">验证码已发送至 <strong id="verify-email-text"></strong></p>
+          <form id="form-verify" class="auth-form" novalidate>
+            <div class="field">
+              <label for="verify-code">Verification Code</label>
+              <input id="verify-code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required />
+              <p class="field-hint center">请输入邮件里的 6 位数字验证码</p>
+            </div>
+            <div id="verify-alert" class="auth-alert" role="alert"></div>
+            <button class="btn primary btn-block" type="submit" id="verify-submit">Verify &amp; Create Account</button>
+          </form>
+          <p class="resend-row"><button type="button" id="resend-btn" disabled>重新发送验证码</button></p>
+          <a href="#" class="auth-back" data-goto="signup">← Back to registration</a>
+        </section>
+
+        <!-- 登录 -->
+        <section id="view-signin" hidden>
+          <h1 class="auth-title">Sign In</h1>
+          <p class="auth-sub">登录你的账号</p>
+          <form id="form-signin" class="auth-form" novalidate>
+            <div class="field">
+              <label for="signin-email">Email</label>
+              <input id="signin-email" type="email" autocomplete="email" placeholder="Enter your email" required />
+            </div>
+            <div class="field">
+              <label for="signin-password">Password</label>
+              <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            </div>
+            <div id="signin-alert" class="auth-alert" role="alert"></div>
+            <button class="btn primary btn-block" type="submit" id="signin-submit">Sign In</button>
+          </form>
+          <p class="auth-links">Don't have an account? <a href="#" data-goto="signup">Create Account</a></p>
+        </section>
+
+      </div>
+      <p class="auth-footer">© 2026 <span data-site="name">Leo</span> · FastAPI + Cloudflare Workers</p>
+    </div>
+  </main>
+</body>
+</html>

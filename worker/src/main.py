@@ -13,10 +13,11 @@ from collections import defaultdict, deque
 from typing import Deque, Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+import auth as auth_service
 from llm import UpstreamError, chat_completion
 
 DEFAULT_BASE_URL = "https://api-c.reqtoken.com/v1"
@@ -154,6 +155,27 @@ class ChatResponse(BaseModel):
     latency_ms: int
 
 
+class RegisterRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+    password: str = Field(..., min_length=6, max_length=128)
+    invitation_code: str | None = Field(default=None, max_length=64)
+    agree_terms: bool = False
+
+
+class VerifyEmailRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+    code: str = Field(..., min_length=6, max_length=6)
+
+
+class ResendCodeRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
 def _models(request: Request) -> tuple[tuple[str, ...], str]:
     raw = _env(request, "CHAT_MODELS")
     models = tuple(part.strip() for part in raw.split(",") if part.strip()) or DEFAULT_CHAT_MODELS
@@ -224,6 +246,78 @@ async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         usage=result["usage"],
         latency_ms=result["latency_ms"],
     )
+
+
+# ---------------------------------------------------------------------------
+# 认证路由：/api/auth/*（注册 → 邮箱验证码 → 验证并登录 / 登录 / 退出 / 当前用户）
+# ---------------------------------------------------------------------------
+def _set_session_cookie(response: Response, request: Request, token: str, max_age: int) -> None:
+    response.set_cookie(
+        key=auth_service.COOKIE_NAME,
+        value=token,
+        max_age=max_age,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="lax",
+        path="/",
+    )
+
+
+@app.post("/api/auth/register")
+async def auth_register(payload: RegisterRequest, request: Request) -> dict[str, object]:
+    auth_service.check_origin(request)
+    return await auth_service.register(
+        request,
+        email=payload.email,
+        password=payload.password,
+        invitation_code=payload.invitation_code,
+        agree_terms=payload.agree_terms,
+    )
+
+
+@app.post("/api/auth/resend-code")
+async def auth_resend_code(payload: ResendCodeRequest, request: Request) -> dict[str, object]:
+    auth_service.check_origin(request)
+    return await auth_service.resend_code(request, payload.email)
+
+
+@app.post("/api/auth/verify-email")
+async def auth_verify_email(
+    payload: VerifyEmailRequest, request: Request, response: Response
+) -> dict[str, object]:
+    auth_service.check_origin(request)
+    user, token, max_age = await auth_service.verify_email(request, payload.email, payload.code)
+    _set_session_cookie(response, request, token, max_age)
+    return {"message": "邮箱验证成功。", "user": user}
+
+
+@app.post("/api/auth/login")
+async def auth_login(
+    payload: LoginRequest, request: Request, response: Response
+) -> dict[str, object]:
+    auth_service.check_origin(request)
+    user, token, max_age = await auth_service.login(request, payload.email, payload.password)
+    _set_session_cookie(response, request, token, max_age)
+    return {"message": "登录成功。", "user": user}
+
+
+@app.post("/api/auth/logout")
+async def auth_logout(request: Request, response: Response) -> dict[str, object]:
+    auth_service.check_origin(request)
+    token = request.cookies.get(auth_service.COOKIE_NAME)
+    if token:
+        await auth_service.revoke_session(request, token)
+    response.delete_cookie(auth_service.COOKIE_NAME, path="/")
+    return {"ok": True}
+
+
+@app.get("/api/auth/me")
+async def auth_me(request: Request) -> dict[str, object]:
+    token = request.cookies.get(auth_service.COOKIE_NAME)
+    if not token:
+        return {"user": None}
+    row = await auth_service.get_user_by_session(request, token)
+    return {"user": auth_service.public_user(row) if row else None}
 
 
 # ---------------------------------------------------------------------------

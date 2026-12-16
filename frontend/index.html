@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="./config.js"></script>
+  <script src="./auth-client.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -17,12 +18,19 @@
         <span data-site="name">Leo</span>
         <span class="brand-role">AI 全栈工程师</span>
       </a>
-      <nav class="nav" aria-label="主导航">
-        <a href="#projects">项目</a>
-        <a href="#demo">Demo</a>
-        <a href="#about">关于</a>
-        <a href="#contact">联系</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav" aria-label="主导航">
+          <a href="#projects">项目</a>
+          <a href="#demo">Demo</a>
+          <a href="#about">关于</a>
+          <a href="#contact">联系</a>
+        </nav>
+        <a class="nav-auth" id="nav-login" href="./auth.html">登录</a>
+        <span class="nav-user" id="nav-user" hidden>
+          <span class="nav-user-email" id="nav-user-email"></span>
+          <button type="button" class="nav-logout" id="nav-logout">退出</button>
+        </span>
+      </div>
     </div>
   </header>
 
