@@ -1,0 +1,15 @@
+[project]
+name = "ai-portfolio-worker"
+version = "0.1.0"
+description = "AI Portfolio FastAPI backend on Cloudflare Python Workers"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168",
+    "httpx>=0.29",
+]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+]

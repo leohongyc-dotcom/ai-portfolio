@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-portfolio",
+  "main": "src/main.py",
+  // 用今天的日期；Python Workers 需要 python_workers 兼容标记
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["python_workers"],
+  // 静态前端（../frontend）由 Workers Static Assets 直接托管：
+  // 命中静态文件的请求不经过 Worker，其余请求（/api/*）才进入 FastAPI
+  "assets": {
+    "directory": "../frontend"
+  }
+}

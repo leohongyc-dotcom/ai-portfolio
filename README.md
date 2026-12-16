@@ -1,6 +1,9 @@
 # AI Portfolio
 
-个人求职作品集：**Cloudflare Pages（前端）+ Vercel Python Functions（FastAPI 后端）+ ToioTo 模型网关（OpenAI 兼容）**。
+个人求职作品集：**Cloudflare Workers（静态前端 + Python Workers 上的 FastAPI 后端）+ ToioTo 模型网关（OpenAI 兼容）**。
+
+> 线上地址：<https://ai-portfolio.leo-hongyc.workers.dev>（当前采用方案，见下文「上线 → Cloudflare Workers」）。
+> 备选方案（Vercel + Cloudflare Pages）仍保留在 `backend/` 目录中，等 Vercel 账号可用时可随时切换。
 
 ## 架构
 
@@ -25,14 +28,21 @@ ToioTo 网关  https://api-c.reqtoken.com/v1
 
 ```
 ai-portfolio/
-├─ frontend/              # → Cloudflare Pages
+├─ frontend/              # 静态前端（由 Worker Static Assets 托管）
 │  ├─ index.html
 │  ├─ styles.css
 │  ├─ app.js
 │  ├─ config.js           # 名字 / 邮箱 / GitHub / apiBase 都在这里改
 │  ├─ favicon.svg
 │  └─ _headers
-├─ backend/               # → Vercel（Root Directory 选 backend）
+├─ worker/                # → Cloudflare Python Worker（当前上线方案）
+│  ├─ wrangler.jsonc      # Worker 配置：入口、静态资源目录、flags
+│  ├─ pyproject.toml      # Python 依赖（uv 管理）
+│  ├─ pylock.toml         # Pyodide 平台锁定的依赖版本
+│  └─ src/
+│     ├─ main.py          # FastAPI 应用 + workers.asgi 入口
+│     └─ llm.py           # ToioTo 客户端（用 Workers fetch 发 HTTPS 请求）
+├─ backend/               # → Vercel（备选，Root Directory 选 backend）
 │  ├─ main.py             # FastAPI 入口（Vercel 自动识别 main.py 里的 app）
 │  ├─ config.py           # 环境变量
 │  ├─ llm.py              # ToioTo 客户端
@@ -100,7 +110,25 @@ Copy-Item .env.example .env
 
 ## 上线
 
-### 1）后端 → Vercel
+### 0）Cloudflare Workers（当前采用 ✅）
+
+`worker/` 目录就是一个 Cloudflare Python Worker：它用 Workers Static Assets 托管 `frontend/`，其余 `/api/*` 请求交给运行在 Python Workers（Pyodide）里的同一个 FastAPI 应用处理，因此前后端同源、不需要单独部署两处。
+
+```powershell
+cd worker
+uv sync                                   # 本地刷新依赖（虚拟环境 .venv）
+uv run pywrangler dev --port 8787         # 本地模拟 Cloudflare 运行环境
+uv run pywrangler deploy                  # 部署到 https://ai-portfolio.<你的子域>.workers.dev
+npx wrangler secret put TOIOTO_API_KEY    # 写入生产环境密钥（只需做一次）
+npx wrangler secret put TOIOTO_BASE_URL   # 可选，默认 https://api-c.reqtoken.com/v1
+```
+
+- 生产密钥不写在代码里：`wrangler secret` 或 Dashboard → Worker → Settings → Variables and Secrets。
+- 本地开发用 `worker/.dev.vars`（已被 `.gitignore` 忽略）。
+- 文档：<https://developers.cloudflare.com/workers/languages/python/>、<https://developers.cloudflare.com/workers/static-assets/>。
+- Workers 免费计划：每天 10 万次请求。
+
+### 1）后端 → Vercel（备选）
 
 1. 把本目录推到 GitHub 仓库（先 `git init` + commit + push）。
 2. <https://vercel.com/new> → Import 该仓库。
