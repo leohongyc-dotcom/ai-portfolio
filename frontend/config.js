@@ -7,10 +7,8 @@ window.SITE_CONFIG = {
   email: "leo.hongyc@gmail.com",
 
   // GitHub 主页地址（如 "https://github.com/your-name"）；留空则不显示按钮
-  github: "",
+  github: "https://github.com/leohongyc-dotcom",
 
-  // 后端 API 地址：
-  //   本地开发留空（前端和后端同源，由 FastAPI 顺带托管 frontend/）
-  //   部署到 Cloudflare Pages 后填 Vercel 地址，例如 "https://ai-portfolio-api.vercel.app"
+  // 后端 API 地址：留空表示同源调用 /api/*（Cloudflare Worker 或本地 FastAPI 都适用）
   apiBase: "",
 };
