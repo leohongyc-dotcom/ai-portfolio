@@ -52,7 +52,9 @@
     },
   };
 
-  fetchMe().then(render);
+  fetchMe().then(render).then(function () {
+    document.documentElement.classList.remove("auth-pending");
+  });
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", function () {

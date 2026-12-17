@@ -18,6 +18,14 @@
 
 [hidden] { display: none !important; }
 
+/* 登录态确认前（/api/auth/me 返回前）先隐藏顶栏登录/用户区域，避免刷新时先闪一下「登录」按钮 */
+html.auth-pending .nav-auth,
+html.auth-pending .nav-user {
+  visibility: hidden;
+  animation: auth-pending-reveal 0s linear 2.5s forwards;
+}
+@keyframes auth-pending-reveal { to { visibility: visible; } }
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 72px;
