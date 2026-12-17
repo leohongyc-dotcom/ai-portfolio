@@ -323,20 +323,37 @@
     });
   }
 
-  /* ---------- 显示 / 隐藏密码 ---------- */
-  document.querySelectorAll("[data-pw-toggle]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var input = q(btn.getAttribute("data-pw-toggle"));
-      if (!input) return;
-      var reveal = input.type === "password";
-      input.type = reveal ? "text" : "password";
-      btn.textContent = reveal ? "隐藏" : "显示";
-      btn.setAttribute("aria-label", reveal ? "隐藏密码" : "显示密码");
-      btn.setAttribute("aria-pressed", reveal ? "true" : "false");
+  /* ---------- 眼睛图标：点击显示密码，鼠标移开或焦点离开后自动隐藏 ---------- */
+  function setPasswordVisible(btn, show) {
+    var input = q(btn.getAttribute("data-pw-toggle"));
+    if (!input) return;
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+    btn.title = show ? "隐藏密码" : "显示密码";
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    if (show) {
       input.focus();
-      if (reveal && input.setSelectionRange) {
+      if (input.setSelectionRange) {
         try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* 忽略不支持的类型 */ }
       }
+    }
+  }
+
+  document.querySelectorAll("[data-pw-toggle]").forEach(function (btn) {
+    var input = q(btn.getAttribute("data-pw-toggle"));
+    if (!input) return;
+    var wrap = btn.closest ? btn.closest(".pw-wrap") : null;
+    btn.addEventListener("click", function () {
+      setPasswordVisible(btn, input.type === "password");
+    });
+    if (!wrap) return;
+    // 鼠标移出密码框（含眼睛按钮）区域 → 自动恢复隐藏
+    wrap.addEventListener("pointerleave", function () {
+      if (input.type === "text") setPasswordVisible(btn, false);
+    });
+    // 键盘操作：焦点离开密码框区域 → 同样隐藏
+    wrap.addEventListener("focusout", function (e) {
+      if (input.type === "text" && !wrap.contains(e.relatedTarget)) setPasswordVisible(btn, false);
     });
   });
 
