@@ -296,6 +296,23 @@
     });
   }
 
+  /* ---------- 显示 / 隐藏密码 ---------- */
+  document.querySelectorAll("[data-pw-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = q(btn.getAttribute("data-pw-toggle"));
+      if (!input) return;
+      var reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      btn.textContent = reveal ? "隐藏" : "显示";
+      btn.setAttribute("aria-label", reveal ? "隐藏密码" : "显示密码");
+      btn.setAttribute("aria-pressed", reveal ? "true" : "false");
+      input.focus();
+      if (reveal && input.setSelectionRange) {
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* 忽略不支持的类型 */ }
+      }
+    });
+  });
+
   /* ---------- 视图切换 ---------- */
   // 条款链接在 label 里：点击链接时阻止事件冒泡，避免误勾选/取消「同意」复选框
   document.querySelectorAll(".checkbox-row a").forEach(function (link) {
