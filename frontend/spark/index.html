@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <script src="/config.js"></script>
   <script src="/auth-client.js" defer></script>
+  <script src="/spark/story.js" defer></script>
 </head>
 <body class="case-page">
   <header class="topbar">
@@ -42,9 +43,9 @@
       </div>
       <p class="lead">面向银行批量 ETL：把数据清洗、过滤、关联、聚合和数据质量校验，从散落的脚本抽离为可配置、可扩展、可测试的框架组件。</p>
       <div class="hero-actions">
-        <a class="btn primary" href="https://github.com/leohongyc-dotcom/spark-transform-framework" target="_blank" rel="noopener">GitHub 源码</a>
+        <a class="btn primary" href="#data-story">看数据实验台</a>
+        <a class="btn ghost" href="https://github.com/leohongyc-dotcom/spark-transform-framework" target="_blank" rel="noopener">GitHub 源码</a>
         <a class="btn ghost" href="#architecture">看架构设计</a>
-        <a class="btn ghost" href="#performance">看真实实测</a>
       </div>
       <ul class="hero-tags" aria-label="技术栈">
         <li>PySpark</li>
@@ -72,12 +73,13 @@
       <div class="stat-strip" aria-label="关键数据">
         <div><strong>11</strong><span>内置 Transformer</span></div>
         <div><strong>6</strong><span>数据质量规则类型</span></div>
-        <div><strong>29</strong><span>自动化测试通过</span></div>
+        <div><strong>32</strong><span>自动化测试通过</span></div>
         <div><strong>1.85x</strong><span>Broadcast Join 实测加速</span></div>
       </div>
 
       <nav class="case-toc" aria-label="页面目录">
         <a href="#background">背景与目标</a>
+        <a href="#data-story">数据实验台</a>
         <a href="#architecture">架构设计</a>
         <a href="#config">配置示例</a>
         <a href="#performance">性能实测</a>
@@ -105,9 +107,21 @@
       </div>
     </section>
 
+    <section id="data-story" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">02 / 真实数据实验台</p>
+        <h2>输入数据、每一步变化、最终结果，都能看见</h2>
+        <p class="section-sub">下面不是示意图：页面读取框架 <code>stf export-story</code> 从真实 Spark 运行生成的数据快照（合成银行数据），可以切换查看数据画像、逐级转换、质量规则、隔离区演练和 benchmark 对照。</p>
+      </div>
+      <div id="story-root" class="story-root" data-src="/data/spark-story.json">
+        <p class="story-loading">正在加载真实运行快照…</p>
+      </div>
+      <noscript><p class="table-note">启用 JavaScript 后即可交互查看数据画像、处理链路与质量结果。</p></noscript>
+    </section>
+
     <section id="architecture" class="case-section container">
       <div class="case-section-head">
-        <p class="eyebrow">02 / 架构设计</p>
+        <p class="eyebrow">03 / 架构设计</p>
         <h2>从任务配置到 Spark 执行的分层结构</h2>
         <p class="section-sub">把「配置解析」「执行编排」「转换逻辑」「质量校验」拆开，框架才能复用，组件才能独立演进。</p>
       </div>
@@ -171,7 +185,7 @@
 
     <section id="config" class="case-section container">
       <div class="case-section-head">
-        <p class="eyebrow">03 / 配置示例</p>
+        <p class="eyebrow">04 / 配置示例</p>
         <h2>一条批量转换链路长什么样</h2>
         <p class="section-sub">这是仓库里真实可运行的 <code>configs/bank_txn_summary.yaml</code>（为展示略有压缩），由框架翻译成 Spark 执行计划。</p>
       </div>
@@ -252,7 +266,7 @@ sink:
 
     <section id="performance" class="case-section container">
       <div class="case-section-head">
-        <p class="eyebrow">04 / 性能实测</p>
+        <p class="eyebrow">05 / 性能实测</p>
         <h2>先定位瓶颈，再用数据说话</h2>
         <p class="section-sub">把合成银行交易数据 <code>dwd_txn</code> 放大 50 倍到 120 万行（其中 30% 交易集中在热点商户 <code>M0001</code>），在 Spark 3.5.9 / <code>local[4]</code> / shuffle partitions=16 下跑对照实验：warm-up 后按随机顺序计时 3 次取中位数，shuffle、spill、tasks 来自 Spark REST API。</p>
       </div>
@@ -345,18 +359,18 @@ sink:
 
     <section id="engineering" class="case-section container">
       <div class="case-section-head">
-        <p class="eyebrow">05 / 工程化与边界</p>
+        <p class="eyebrow">06 / 工程化与边界</p>
         <h2>能交付、能维护，才叫框架</h2>
       </div>
       <div class="eng-grid">
         <div class="eng-panel">
           <h3>工程化</h3>
           <ul class="check-list">
-            <li><strong>自动化测试</strong>：29 个 pytest 用例，覆盖配置校验、插件注册、DAG 拓扑/环检测、11 个内置 Transformer、质量规则/隔离区、端到端 engine 和 FastAPI 接口。</li>
+            <li><strong>自动化测试</strong>：32 个 pytest 用例，覆盖配置校验、插件注册、DAG 拓扑/环检测、11 个内置 Transformer、质量规则/隔离区、数据画像、数据故事导出、端到端 engine 和 FastAPI 接口。</li>
             <li><strong>持续集成</strong>：GitHub Actions（Ubuntu + Java 17 + Python 3.11）安装依赖并运行 <code>pytest -q</code>。</li>
             <li><strong>本地环境</strong>：Dockerfile + docker-compose 启动 REST API，支持 <code>STF_ALLOWED_BASE_DIR</code> 数据路径限制。</li>
-            <li><strong>集成接口</strong>：FastAPI 提供插件列表、配置校验、提交运行、查询运行结果与 OpenAPI 文档；CLI 提供 validate/run/list-transforms/serve。</li>
-            <li><strong>可观测性</strong>：每次运行输出 steps 耗时、quality 指标、<code>runs/&lt;run_id&gt;.json</code> 与 <code>lineage/&lt;run_id&gt;.jsonl</code>。</li>
+            <li><strong>集成接口</strong>：FastAPI 提供插件列表、配置校验、提交运行、查询运行结果与 OpenAPI 文档；CLI 提供 validate/run/export-story/list-transforms/serve。</li>
+            <li><strong>可观测性</strong>：每次运行输出 steps 耗时、quality 指标、<code>runs/&lt;run_id&gt;.json</code> 与 <code>lineage/&lt;run_id&gt;.jsonl</code>；<code>stf export-story</code> 还能导出供前端渲染的交互式数据快照。</li>
           </ul>
         </div>
         <div class="eng-panel">
@@ -374,11 +388,11 @@ sink:
     <section id="status" class="case-section container">
       <div class="callout">
         <div>
-          <p class="eyebrow">06 / 当前状态</p>
+          <p class="eyebrow">07 / 当前状态</p>
           <h2>v0.1 已跑通，并产出了可复现的实测证据</h2>
         </div>
         <div>
-          <p>6 步示例流水线（dedup → filter → cast → broadcast join → aggregate → select）已在 24,000 行合成银行数据上运行成功，输出 200 个商户汇总，全部质量规则通过；120 万行 benchmark、29 个测试和 FastAPI 接口均已跑通。后续方向：接入 HDFS/S3 数据源、Delta/Iceberg MERGE 幂等写入、Airflow / DolphinScheduler 调度集成、更多数据质量与血缘适配。</p>
+          <p>6 步示例流水线（dedup → filter → cast → broadcast join → aggregate → select）已在 24,000 行合成银行数据上运行成功：过滤剔除 1,930 条无效交易，保留 22,070 条进入关联与聚合，输出 200 个商户汇总；另有 120 万行 benchmark、32 个测试、FastAPI 接口和含异常数据演练的数据实验台均已跑通。后续方向：接入 HDFS/S3 数据源、Delta/Iceberg MERGE 幂等写入、Airflow / DolphinScheduler 调度集成、更多数据质量与血缘适配。</p>
           <p class="code-caption"><a href="https://github.com/leohongyc-dotcom/spark-transform-framework" target="_blank" rel="noopener">查看源代码、完整配置与 benchmark 复现步骤 →</a></p>
         </div>
       </div>

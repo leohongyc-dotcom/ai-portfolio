@@ -1,0 +1,2458 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-17T16:13:54.763Z",
+  "project": {
+    "name": "Spark Transform Framework",
+    "repository": "https://github.com/leohongyc-dotcom/spark-transform-framework",
+    "commit": "bfbab89"
+  },
+  "job": "bank_txn_summary",
+  "description": "合成银行交易数据的批量清洗、关联、聚合与数据质量校验流水线",
+  "environment": {
+    "spark_version": "3.5.9",
+    "python": "3.10.11",
+    "master": "local[4]",
+    "shuffle_partitions": 4
+  },
+  "run": {
+    "run_id": "20261217T161328Z-5da800f9",
+    "status": "success",
+    "started_at": "2026-12-17T16:13:28.875Z",
+    "finished_at": "2026-12-17T16:13:44.636Z",
+    "duration_ms": 15759,
+    "output": "final_output",
+    "output_rows": 200,
+    "sink": {
+      "type": "parquet",
+      "path": "data/processed/txn_summary",
+      "mode": "overwrite"
+    },
+    "quarantine_path": null
+  },
+  "sources": [
+    {
+      "name": "txn",
+      "rows": 24000,
+      "columns_count": 10,
+      "schema": [
+        {
+          "name": "txn_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        }
+      ],
+      "columns": [
+        {
+          "name": "txn_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 24162
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3971
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1789
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 19,
+          "top_values": [
+            {
+              "value": "B017",
+              "count": 1366,
+              "share": 0.0569
+            },
+            {
+              "value": "B015",
+              "count": 1336,
+              "share": 0.0557
+            },
+            {
+              "value": "B002",
+              "count": 1294,
+              "share": 0.0539
+            },
+            {
+              "value": "B018",
+              "count": 1273,
+              "share": 0.053
+            },
+            {
+              "value": "B012",
+              "count": 1237,
+              "share": 0.0515
+            },
+            {
+              "value": "B007",
+              "count": 1237,
+              "share": 0.0515
+            },
+            {
+              "value": "B020",
+              "count": 1223,
+              "share": 0.051
+            },
+            {
+              "value": "B011",
+              "count": 1199,
+              "share": 0.05
+            }
+          ]
+        },
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 183,
+          "top_values": [
+            {
+              "value": "M0001",
+              "count": 7234,
+              "share": 0.3014
+            },
+            {
+              "value": "M0069",
+              "count": 113,
+              "share": 0.0047
+            },
+            {
+              "value": "M0030",
+              "count": 108,
+              "share": 0.0045
+            },
+            {
+              "value": "M0041",
+              "count": 105,
+              "share": 0.0044
+            },
+            {
+              "value": "M0158",
+              "count": 102,
+              "share": 0.0043
+            },
+            {
+              "value": "M0164",
+              "count": 101,
+              "share": 0.0042
+            },
+            {
+              "value": "M0061",
+              "count": 101,
+              "share": 0.0042
+            },
+            {
+              "value": "M0127",
+              "count": 100,
+              "share": 0.0042
+            }
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 56,
+          "top_values": [
+            {
+              "value": "P057",
+              "count": 468,
+              "share": 0.0195
+            },
+            {
+              "value": "P014",
+              "count": 435,
+              "share": 0.0181
+            },
+            {
+              "value": "P030",
+              "count": 431,
+              "share": 0.018
+            },
+            {
+              "value": "P018",
+              "count": 427,
+              "share": 0.0178
+            },
+            {
+              "value": "P052",
+              "count": 423,
+              "share": 0.0176
+            },
+            {
+              "value": "P020",
+              "count": 423,
+              "share": 0.0176
+            },
+            {
+              "value": "P045",
+              "count": 422,
+              "share": 0.0176
+            },
+            {
+              "value": "P015",
+              "count": 421,
+              "share": 0.0175
+            }
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "double",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 22629,
+          "min": 3.03,
+          "max": 32026.46,
+          "mean": 824.5563,
+          "quantiles": {
+            "p25": 181.14,
+            "p50": 400.68,
+            "p75": 888.72
+          },
+          "histogram": [
+            {
+              "index": 0,
+              "lower": 3.03,
+              "upper": 4005.9588,
+              "count": 23347
+            },
+            {
+              "index": 1,
+              "lower": 4005.9588,
+              "upper": 8008.8875,
+              "count": 515
+            },
+            {
+              "index": 2,
+              "lower": 8008.8875,
+              "upper": 12011.8163,
+              "count": 91
+            },
+            {
+              "index": 3,
+              "lower": 12011.8163,
+              "upper": 16014.745,
+              "count": 27
+            },
+            {
+              "index": 4,
+              "lower": 16014.745,
+              "upper": 20017.6737,
+              "count": 9
+            },
+            {
+              "index": 5,
+              "lower": 20017.6737,
+              "upper": 24020.6025,
+              "count": 2
+            },
+            {
+              "index": 6,
+              "lower": 24020.6025,
+              "upper": 28023.5312,
+              "count": 5
+            },
+            {
+              "index": 7,
+              "lower": 28023.5312,
+              "upper": 32026.46,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 23700
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 20,
+          "top_values": [
+            {
+              "value": "2026-12-15",
+              "count": 1252,
+              "share": 0.0522
+            },
+            {
+              "value": "2026-12-10",
+              "count": 1239,
+              "share": 0.0516
+            },
+            {
+              "value": "2026-12-20",
+              "count": 1218,
+              "share": 0.0508
+            },
+            {
+              "value": "2026-12-12",
+              "count": 1217,
+              "share": 0.0507
+            },
+            {
+              "value": "2026-12-16",
+              "count": 1217,
+              "share": 0.0507
+            },
+            {
+              "value": "2026-12-19",
+              "count": 1215,
+              "share": 0.0506
+            },
+            {
+              "value": "2026-12-14",
+              "count": 1214,
+              "share": 0.0506
+            },
+            {
+              "value": "2026-12-13",
+              "count": 1213,
+              "share": 0.0505
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "top_values": [
+            {
+              "value": "SUCCESS",
+              "count": 22070,
+              "share": 0.9196
+            },
+            {
+              "value": "FAILED",
+              "count": 1219,
+              "share": 0.0508
+            },
+            {
+              "value": "PENDING",
+              "count": 711,
+              "share": 0.0296
+            }
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "txn_id": "T00000001",
+          "account_id": "A002221",
+          "cust_id": "C001547",
+          "branch_id": "B015",
+          "merchant_id": "M0001",
+          "product_id": "P006",
+          "amount": 41.83,
+          "txn_ts": "2026-12-01T06:05:38",
+          "dt": "2026-12-01",
+          "status": "SUCCESS"
+        },
+        {
+          "txn_id": "T00000002",
+          "account_id": "A001686",
+          "cust_id": "C000349",
+          "branch_id": "B009",
+          "merchant_id": "M0030",
+          "product_id": "P030",
+          "amount": 413.82,
+          "txn_ts": "2026-12-16T11:26:22",
+          "dt": "2026-12-16",
+          "status": "SUCCESS"
+        },
+        {
+          "txn_id": "T00000003",
+          "account_id": "A003535",
+          "cust_id": "C000563",
+          "branch_id": "B011",
+          "merchant_id": "M0097",
+          "product_id": "P056",
+          "amount": 424.43,
+          "txn_ts": "2026-12-20T02:21:14",
+          "dt": "2026-12-20",
+          "status": "SUCCESS"
+        }
+      ],
+      "type": "csv",
+      "path": "data/bank_demo/dwd_txn.csv"
+    },
+    {
+      "name": "merchants",
+      "rows": 200,
+      "columns_count": 4,
+      "schema": [
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": true
+        }
+      ],
+      "columns": [
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 183,
+          "top_values": [
+            {
+              "value": "M0004",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0007",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0018",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0028",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0043",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0047",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0049",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "M0055",
+              "count": 1,
+              "share": 0.005
+            }
+          ]
+        },
+        {
+          "name": "merchant_name",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 204,
+          "top_values": [
+            {
+              "value": "商户001",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户004",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户010",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户014",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户019",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户021",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户028",
+              "count": 1,
+              "share": 0.005
+            },
+            {
+              "value": "商户031",
+              "count": 1,
+              "share": 0.005
+            }
+          ]
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 8,
+          "top_values": [
+            {
+              "value": "商超",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "娱乐",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "医疗",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "出行",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "生活缴费",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "电商",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "教育",
+              "count": 25,
+              "share": 0.125
+            },
+            {
+              "value": "餐饮",
+              "count": 25,
+              "share": 0.125
+            }
+          ]
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 20,
+          "top_values": [
+            {
+              "value": "南京",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "重庆",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "郑州",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "深圳",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "北京",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "成都",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "武汉",
+              "count": 10,
+              "share": 0.05
+            },
+            {
+              "value": "西安",
+              "count": 10,
+              "share": 0.05
+            }
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "merchant_id": "M0001",
+          "merchant_name": "商户001",
+          "category": "商超",
+          "city": "深圳"
+        },
+        {
+          "merchant_id": "M0002",
+          "merchant_name": "商户002",
+          "category": "出行",
+          "city": "上海"
+        },
+        {
+          "merchant_id": "M0003",
+          "merchant_name": "商户003",
+          "category": "电商",
+          "city": "北京"
+        }
+      ],
+      "type": "csv",
+      "path": "data/bank_demo/merchants.csv"
+    }
+  ],
+  "trace": [
+    {
+      "step_id": "dedup_txn",
+      "transformer": "deduplicate",
+      "label": "去重",
+      "description": null,
+      "inputs": [
+        "txn"
+      ],
+      "input_rows": {
+        "txn": 24000
+      },
+      "rows_out": 24000,
+      "dropped_rows": 0,
+      "duration_ms": 112,
+      "materialize_ms": 2496,
+      "cached": false,
+      "params": {
+        "subset": [
+          "txn_id"
+        ]
+      },
+      "schema_changes": {
+        "added": [],
+        "removed": [],
+        "type_changed": []
+      },
+      "schema_out": [
+        {
+          "name": "txn_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "step_id": "valid_txn",
+      "transformer": "filter",
+      "label": "过滤",
+      "description": null,
+      "inputs": [
+        "dedup_txn"
+      ],
+      "input_rows": {
+        "dedup_txn": 24000
+      },
+      "rows_out": 22070,
+      "dropped_rows": 1930,
+      "duration_ms": 148,
+      "materialize_ms": 578,
+      "cached": false,
+      "params": {
+        "condition": "amount IS NOT NULL AND CAST(amount AS DECIMAL(12, 2)) > 0 AND status = 'SUCCESS'"
+      },
+      "schema_changes": {
+        "added": [],
+        "removed": [],
+        "type_changed": []
+      },
+      "schema_out": [
+        {
+          "name": "txn_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "step_id": "typed_txn",
+      "transformer": "cast",
+      "label": "类型转换",
+      "description": null,
+      "inputs": [
+        "valid_txn"
+      ],
+      "input_rows": {
+        "valid_txn": 22070
+      },
+      "rows_out": 22070,
+      "dropped_rows": 0,
+      "duration_ms": 48,
+      "materialize_ms": 818,
+      "cached": false,
+      "params": {
+        "columns": {
+          "amount": "decimal(12,2)"
+        }
+      },
+      "schema_changes": {
+        "added": [],
+        "removed": [],
+        "type_changed": [
+          {
+            "name": "amount",
+            "before": "double",
+            "after": "decimal(12,2)"
+          }
+        ]
+      },
+      "schema_out": [
+        {
+          "name": "txn_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)",
+          "nullable": true
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "step_id": "txn_with_merchant",
+      "transformer": "join",
+      "label": "关联",
+      "description": null,
+      "inputs": [
+        "typed_txn",
+        "merchants"
+      ],
+      "input_rows": {
+        "typed_txn": 22070,
+        "merchants": 200
+      },
+      "rows_out": 22070,
+      "dropped_rows": null,
+      "duration_ms": 158,
+      "materialize_ms": 668,
+      "cached": false,
+      "params": {
+        "left": "typed_txn",
+        "right": "merchants",
+        "on": [
+          "merchant_id"
+        ],
+        "how": "left",
+        "broadcast": true
+      },
+      "schema_changes": {
+        "added": [
+          "merchant_name",
+          "category",
+          "city"
+        ],
+        "removed": [],
+        "type_changed": []
+      },
+      "schema_out": [
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "txn_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cust_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "branch_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)",
+          "nullable": true
+        },
+        {
+          "name": "txn_ts",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "dt",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "step_id": "merchant_summary",
+      "transformer": "aggregate",
+      "label": "分组聚合",
+      "description": null,
+      "inputs": [
+        "txn_with_merchant"
+      ],
+      "input_rows": {
+        "txn_with_merchant": 22070
+      },
+      "rows_out": 200,
+      "dropped_rows": 21870,
+      "duration_ms": 88,
+      "materialize_ms": 834,
+      "cached": false,
+      "params": {
+        "group_by": [
+          "merchant_id",
+          "merchant_name",
+          "category"
+        ],
+        "aggs": [
+          {
+            "name": "txn_cnt",
+            "func": "count",
+            "field": "*"
+          },
+          {
+            "name": "total_amount",
+            "func": "sum",
+            "field": "amount"
+          },
+          {
+            "name": "avg_amount",
+            "func": "avg",
+            "field": "amount"
+          }
+        ]
+      },
+      "schema_changes": {
+        "added": [
+          "txn_cnt",
+          "total_amount",
+          "avg_amount"
+        ],
+        "removed": [
+          "txn_id",
+          "account_id",
+          "cust_id",
+          "branch_id",
+          "product_id",
+          "amount",
+          "txn_ts",
+          "dt",
+          "status",
+          "city"
+        ],
+        "type_changed": []
+      },
+      "schema_out": [
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "txn_cnt",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(22,2)",
+          "nullable": true
+        },
+        {
+          "name": "avg_amount",
+          "type": "decimal(16,6)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "step_id": "final_output",
+      "transformer": "select",
+      "label": "字段选择",
+      "description": null,
+      "inputs": [
+        "merchant_summary"
+      ],
+      "input_rows": {
+        "merchant_summary": 200
+      },
+      "rows_out": 200,
+      "dropped_rows": 0,
+      "duration_ms": 56,
+      "materialize_ms": 466,
+      "cached": false,
+      "params": {
+        "columns": [
+          "merchant_id",
+          "merchant_name",
+          "category",
+          "txn_cnt",
+          "total_amount",
+          "avg_amount"
+        ]
+      },
+      "schema_changes": {
+        "added": [],
+        "removed": [],
+        "type_changed": []
+      },
+      "schema_out": [
+        {
+          "name": "merchant_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "merchant_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "txn_cnt",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(22,2)",
+          "nullable": true
+        },
+        {
+          "name": "avg_amount",
+          "type": "decimal(16,6)",
+          "nullable": true
+        }
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "event": "source_loaded",
+      "label": "读取源 txn",
+      "duration_ms": 4316,
+      "rows": 24000
+    },
+    {
+      "event": "source_loaded",
+      "label": "读取源 merchants",
+      "duration_ms": 473,
+      "rows": 200
+    },
+    {
+      "event": "quality_checked",
+      "label": "数据质量校验",
+      "duration_ms": 1153
+    },
+    {
+      "event": "sink_written",
+      "label": "写入 Sink",
+      "duration_ms": 1578,
+      "rows": 200
+    }
+  ],
+  "quality": {
+    "total_rows": 200,
+    "clean_rows": 200,
+    "quarantined_rows": 0,
+    "has_errors": false,
+    "rules": [
+      {
+        "rule_id": "required_columns",
+        "type": "not_null",
+        "severity": "error",
+        "passed": true,
+        "violation_count": 0
+      },
+      {
+        "rule_id": "unique_merchant",
+        "type": "unique",
+        "severity": "error",
+        "passed": true,
+        "violation_count": 0
+      },
+      {
+        "rule_id": "positive_total",
+        "type": "expression",
+        "severity": "error",
+        "passed": true,
+        "violation_count": 0
+      },
+      {
+        "rule_id": "txn_count_range",
+        "type": "range",
+        "severity": "warn",
+        "passed": true,
+        "violation_count": 0
+      }
+    ]
+  },
+  "output": {
+    "name": "output",
+    "rows": 200,
+    "columns_count": 6,
+    "schema": [
+      {
+        "name": "merchant_id",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "merchant_name",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "txn_cnt",
+        "type": "bigint",
+        "nullable": true
+      },
+      {
+        "name": "total_amount",
+        "type": "decimal(22,2)",
+        "nullable": true
+      },
+      {
+        "name": "avg_amount",
+        "type": "decimal(16,6)",
+        "nullable": true
+      }
+    ],
+    "columns": [
+      {
+        "name": "merchant_id",
+        "type": "string",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 183,
+        "top_values": [
+          {
+            "value": "M0004",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0007",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0018",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0028",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0043",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0047",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0049",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "M0055",
+            "count": 1,
+            "share": 0.005
+          }
+        ]
+      },
+      {
+        "name": "merchant_name",
+        "type": "string",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 204,
+        "top_values": [
+          {
+            "value": "商户001",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户004",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户010",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户014",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户019",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户021",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户028",
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": "商户031",
+            "count": 1,
+            "share": 0.005
+          }
+        ]
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 8,
+        "top_values": [
+          {
+            "value": "商超",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "娱乐",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "医疗",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "出行",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "生活缴费",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "电商",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "教育",
+            "count": 25,
+            "share": 0.125
+          },
+          {
+            "value": "餐饮",
+            "count": 25,
+            "share": 0.125
+          }
+        ]
+      },
+      {
+        "name": "txn_cnt",
+        "type": "bigint",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 38,
+        "min": 58,
+        "max": 6654,
+        "mean": 110.35,
+        "quantiles": {
+          "p25": 72.0,
+          "p50": 77.0,
+          "p75": 82.0
+        },
+        "histogram": [
+          {
+            "index": 0,
+            "lower": 58.0,
+            "upper": 882.5,
+            "count": 199
+          },
+          {
+            "index": 1,
+            "lower": 882.5,
+            "upper": 1707.0,
+            "count": 0
+          },
+          {
+            "index": 2,
+            "lower": 1707.0,
+            "upper": 2531.5,
+            "count": 0
+          },
+          {
+            "index": 3,
+            "lower": 2531.5,
+            "upper": 3356.0,
+            "count": 0
+          },
+          {
+            "index": 4,
+            "lower": 3356.0,
+            "upper": 4180.5,
+            "count": 0
+          },
+          {
+            "index": 5,
+            "lower": 4180.5,
+            "upper": 5005.0,
+            "count": 0
+          },
+          {
+            "index": 6,
+            "lower": 5005.0,
+            "upper": 5829.5,
+            "count": 0
+          },
+          {
+            "index": 7,
+            "lower": 5829.5,
+            "upper": 6654.0,
+            "count": 1
+          }
+        ],
+        "top_values": [
+          {
+            "value": 76,
+            "count": 16,
+            "share": 0.08
+          },
+          {
+            "value": 74,
+            "count": 14,
+            "share": 0.07
+          },
+          {
+            "value": 79,
+            "count": 13,
+            "share": 0.065
+          },
+          {
+            "value": 82,
+            "count": 13,
+            "share": 0.065
+          },
+          {
+            "value": 81,
+            "count": 11,
+            "share": 0.055
+          },
+          {
+            "value": 84,
+            "count": 10,
+            "share": 0.05
+          },
+          {
+            "value": 73,
+            "count": 8,
+            "share": 0.04
+          },
+          {
+            "value": 69,
+            "count": 7,
+            "share": 0.035
+          }
+        ]
+      },
+      {
+        "name": "total_amount",
+        "type": "decimal(22,2)",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 201,
+        "min": 30061.61,
+        "max": 5357085.0,
+        "mean": 91574.6196,
+        "quantiles": {
+          "p25": 54673.13,
+          "p50": 63523.53,
+          "p75": 73485.13
+        },
+        "histogram": [
+          {
+            "index": 0,
+            "lower": 30061.61,
+            "upper": 695939.5337,
+            "count": 199
+          },
+          {
+            "index": 1,
+            "lower": 695939.5337,
+            "upper": 1361817.4575,
+            "count": 0
+          },
+          {
+            "index": 2,
+            "lower": 1361817.4575,
+            "upper": 2027695.3812,
+            "count": 0
+          },
+          {
+            "index": 3,
+            "lower": 2027695.3812,
+            "upper": 2693573.305,
+            "count": 0
+          },
+          {
+            "index": 4,
+            "lower": 2693573.305,
+            "upper": 3359451.2287,
+            "count": 0
+          },
+          {
+            "index": 5,
+            "lower": 3359451.2287,
+            "upper": 4025329.1525,
+            "count": 0
+          },
+          {
+            "index": 6,
+            "lower": 4025329.1525,
+            "upper": 4691207.0762,
+            "count": 0
+          },
+          {
+            "index": 7,
+            "lower": 4691207.0762,
+            "upper": 5357085.0,
+            "count": 1
+          }
+        ],
+        "top_values": [
+          {
+            "value": 48732.37,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 55263.62,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 70828.04,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 75380.32,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 48867.61,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 70494.52,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 60544.12,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 78803.34,
+            "count": 1,
+            "share": 0.005
+          }
+        ]
+      },
+      {
+        "name": "avg_amount",
+        "type": "decimal(16,6)",
+        "null_count": 0,
+        "null_rate": 0.0,
+        "distinct_count": 195,
+        "min": 477.168413,
+        "max": 1457.476027,
+        "mean": 840.6629,
+        "quantiles": {
+          "p25": 717.410147,
+          "p50": 815.122069,
+          "p75": 920.814684
+        },
+        "histogram": [
+          {
+            "index": 0,
+            "lower": 477.1684,
+            "upper": 599.7069,
+            "count": 7
+          },
+          {
+            "index": 1,
+            "lower": 599.7069,
+            "upper": 722.2453,
+            "count": 44
+          },
+          {
+            "index": 2,
+            "lower": 722.2453,
+            "upper": 844.7838,
+            "count": 64
+          },
+          {
+            "index": 3,
+            "lower": 844.7838,
+            "upper": 967.3222,
+            "count": 49
+          },
+          {
+            "index": 4,
+            "lower": 967.3222,
+            "upper": 1089.8607,
+            "count": 22
+          },
+          {
+            "index": 5,
+            "lower": 1089.8607,
+            "upper": 1212.3991,
+            "count": 6
+          },
+          {
+            "index": 6,
+            "lower": 1212.3991,
+            "upper": 1334.9376,
+            "count": 5
+          },
+          {
+            "index": 7,
+            "lower": 1334.9376,
+            "upper": 1457.476,
+            "count": 3
+          }
+        ],
+        "top_values": [
+          {
+            "value": 658.545541,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 663.640238,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 964.394051,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 570.537604,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 932.41726,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 773.781316,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 654.104697,
+            "count": 1,
+            "share": 0.005
+          },
+          {
+            "value": 1094.617527,
+            "count": 1,
+            "share": 0.005
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "merchant_id": "M0001",
+        "merchant_name": "商户001",
+        "category": "商超",
+        "txn_cnt": 6654,
+        "total_amount": 5357085.0,
+        "avg_amount": 805.092426
+      },
+      {
+        "merchant_id": "M0002",
+        "merchant_name": "商户002",
+        "category": "出行",
+        "txn_cnt": 79,
+        "total_amount": 51867.46,
+        "avg_amount": 656.550127
+      },
+      {
+        "merchant_id": "M0003",
+        "merchant_name": "商户003",
+        "category": "电商",
+        "txn_cnt": 74,
+        "total_amount": 48732.37,
+        "avg_amount": 658.545541
+      }
+    ],
+    "type": "parquet",
+    "path": "data/processed/txn_summary"
+  },
+  "failure": null,
+  "benchmark": {
+    "generated_at": "2026-12-17T12:10:49Z",
+    "environment": {
+      "spark_version": "3.5.9",
+      "master": "local[4]",
+      "python": "3.10.11",
+      "spark_ui": "http://127.0.0.1:4040"
+    },
+    "dataset": {
+      "name": "bank_demo.dwd_txn (synthetic, seed 20261217)",
+      "scale_factor": 50,
+      "rows": 1200000,
+      "hot_merchant": "M0001 (~30% of transactions)",
+      "shuffle_partitions": 16
+    },
+    "groups": {
+      "join": {
+        "experiments": [
+          {
+            "name": "sort_merge_join",
+            "label": "Sort-Merge Join（关闭广播）",
+            "description": "AQE 关闭、禁用 broadcast join，走 sort-merge shuffle。",
+            "iterations": 3,
+            "runtime_ms_median": 1758,
+            "runtime_ms_min": 1643,
+            "runtime_ms_max": 2174,
+            "speedup_vs_baseline": 1.0,
+            "shuffle_read_bytes_median": 589349,
+            "shuffle_write_bytes_median": 589349,
+            "spill_bytes_median": 0,
+            "tasks_median": 37
+          },
+          {
+            "name": "broadcast_join",
+            "label": "Broadcast Join",
+            "description": "显式广播 200 行商户维表，避免大表 shuffle。",
+            "iterations": 3,
+            "runtime_ms_median": 950,
+            "runtime_ms_min": 842,
+            "runtime_ms_max": 1486,
+            "speedup_vs_baseline": 1.85,
+            "shuffle_read_bytes_median": 742,
+            "shuffle_write_bytes_median": 742,
+            "spill_bytes_median": 0,
+            "tasks_median": 21
+          },
+          {
+            "name": "broadcast_join_aqe",
+            "label": "Broadcast Join + AQE",
+            "description": "显式广播 + AQE 动态合并分区。",
+            "iterations": 3,
+            "runtime_ms_median": 958,
+            "runtime_ms_min": 861,
+            "runtime_ms_max": 1374,
+            "speedup_vs_baseline": 1.84,
+            "shuffle_read_bytes_median": 742,
+            "shuffle_write_bytes_median": 742,
+            "spill_bytes_median": 0,
+            "tasks_median": 6
+          }
+        ]
+      },
+      "aggregate": {
+        "experiments": [
+          {
+            "name": "group_by_baseline",
+            "label": "普通 GROUP BY",
+            "description": "按 merchant_id 聚合；M0001 占约 30% 交易，单个 task 承载热点 key。",
+            "iterations": 3,
+            "runtime_ms_median": 1015,
+            "runtime_ms_min": 812,
+            "runtime_ms_max": 1040,
+            "speedup_vs_baseline": 1.0,
+            "shuffle_read_bytes_median": 5885,
+            "shuffle_write_bytes_median": 5885,
+            "spill_bytes_median": 0,
+            "tasks_median": 20
+          },
+          {
+            "name": "group_by_salted",
+            "label": "两阶段加盐聚合",
+            "description": "8 个 salt bucket 打散热点 key + 二次聚合。",
+            "iterations": 3,
+            "runtime_ms_median": 1566,
+            "runtime_ms_min": 1349,
+            "runtime_ms_max": 2094,
+            "speedup_vs_baseline": 0.65,
+            "shuffle_read_bytes_median": 21460,
+            "shuffle_write_bytes_median": 21460,
+            "spill_bytes_median": 0,
+            "tasks_median": 36
+          }
+        ]
+      }
+    }
+  },
+  "quality_failure": {
+    "title": "异常数据演练：未知商户触发质量拦截",
+    "description": "在原合成交易数据中注入 2 条未知商户交易（M9998、M9999）。左连接商户维表后 merchant_name 为空，required_columns 规则拦截，2 行进入隔离区，sink 写入被阻断。",
+    "injected_rows": 2,
+    "status": "failed",
+    "error": "data quality checks failed: 2 row(s) quarantined",
+    "quality": {
+      "total_rows": 202,
+      "clean_rows": 200,
+      "quarantined_rows": 2,
+      "has_errors": true,
+      "rules": [
+        {
+          "rule_id": "required_columns",
+          "type": "not_null",
+          "severity": "error",
+          "passed": false,
+          "violation_count": 2
+        },
+        {
+          "rule_id": "unique_merchant",
+          "type": "unique",
+          "severity": "error",
+          "passed": true,
+          "violation_count": 0
+        },
+        {
+          "rule_id": "positive_total",
+          "type": "expression",
+          "severity": "error",
+          "passed": true,
+          "violation_count": 0
+        },
+        {
+          "rule_id": "txn_count_range",
+          "type": "range",
+          "severity": "warn",
+          "passed": true,
+          "violation_count": 0
+        }
+      ]
+    },
+    "quarantine_rows": 2,
+    "quarantine_samples": [
+      {
+        "merchant_id": "M9998",
+        "merchant_name": null,
+        "category": null,
+        "txn_cnt": 1,
+        "total_amount": 250.0,
+        "avg_amount": 250.0
+      },
+      {
+        "merchant_id": "M9999",
+        "merchant_name": null,
+        "category": null,
+        "txn_cnt": 1,
+        "total_amount": 500.0,
+        "avg_amount": 500.0
+      }
+    ],
+    "sink_blocked": true,
+    "run_id": "20261217T161354Z-8db69e76",
+    "trace": [
+      {
+        "step_id": "dedup_txn",
+        "transformer": "deduplicate",
+        "label": "去重",
+        "description": null,
+        "inputs": [
+          "txn"
+        ],
+        "input_rows": {
+          "txn": 24002
+        },
+        "rows_out": 24002,
+        "dropped_rows": 0,
+        "duration_ms": 17,
+        "materialize_ms": 824,
+        "cached": false,
+        "params": {
+          "subset": [
+            "txn_id"
+          ]
+        },
+        "schema_changes": {
+          "added": [],
+          "removed": [],
+          "type_changed": []
+        },
+        "schema_out": [
+          {
+            "name": "txn_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "account_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "cust_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "branch_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "product_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "amount",
+            "type": "double",
+            "nullable": true
+          },
+          {
+            "name": "txn_ts",
+            "type": "timestamp",
+            "nullable": true
+          },
+          {
+            "name": "dt",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "step_id": "valid_txn",
+        "transformer": "filter",
+        "label": "过滤",
+        "description": null,
+        "inputs": [
+          "dedup_txn"
+        ],
+        "input_rows": {
+          "dedup_txn": 24002
+        },
+        "rows_out": 22072,
+        "dropped_rows": 1930,
+        "duration_ms": 22,
+        "materialize_ms": 335,
+        "cached": false,
+        "params": {
+          "condition": "amount IS NOT NULL AND CAST(amount AS DECIMAL(12, 2)) > 0 AND status = 'SUCCESS'"
+        },
+        "schema_changes": {
+          "added": [],
+          "removed": [],
+          "type_changed": []
+        },
+        "schema_out": [
+          {
+            "name": "txn_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "account_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "cust_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "branch_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "product_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "amount",
+            "type": "double",
+            "nullable": true
+          },
+          {
+            "name": "txn_ts",
+            "type": "timestamp",
+            "nullable": true
+          },
+          {
+            "name": "dt",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "step_id": "typed_txn",
+        "transformer": "cast",
+        "label": "类型转换",
+        "description": null,
+        "inputs": [
+          "valid_txn"
+        ],
+        "input_rows": {
+          "valid_txn": 22072
+        },
+        "rows_out": 22072,
+        "dropped_rows": 0,
+        "duration_ms": 19,
+        "materialize_ms": 327,
+        "cached": false,
+        "params": {
+          "columns": {
+            "amount": "decimal(12,2)"
+          }
+        },
+        "schema_changes": {
+          "added": [],
+          "removed": [],
+          "type_changed": [
+            {
+              "name": "amount",
+              "before": "double",
+              "after": "decimal(12,2)"
+            }
+          ]
+        },
+        "schema_out": [
+          {
+            "name": "txn_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "account_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "cust_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "branch_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "product_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "amount",
+            "type": "decimal(12,2)",
+            "nullable": true
+          },
+          {
+            "name": "txn_ts",
+            "type": "timestamp",
+            "nullable": true
+          },
+          {
+            "name": "dt",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "step_id": "txn_with_merchant",
+        "transformer": "join",
+        "label": "关联",
+        "description": null,
+        "inputs": [
+          "typed_txn",
+          "merchants"
+        ],
+        "input_rows": {
+          "typed_txn": 22072,
+          "merchants": 200
+        },
+        "rows_out": 22072,
+        "dropped_rows": null,
+        "duration_ms": 40,
+        "materialize_ms": 463,
+        "cached": false,
+        "params": {
+          "left": "typed_txn",
+          "right": "merchants",
+          "on": [
+            "merchant_id"
+          ],
+          "how": "left",
+          "broadcast": true
+        },
+        "schema_changes": {
+          "added": [
+            "merchant_name",
+            "category",
+            "city"
+          ],
+          "removed": [],
+          "type_changed": []
+        },
+        "schema_out": [
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "txn_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "account_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "cust_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "branch_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "product_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "amount",
+            "type": "decimal(12,2)",
+            "nullable": true
+          },
+          {
+            "name": "txn_ts",
+            "type": "timestamp",
+            "nullable": true
+          },
+          {
+            "name": "dt",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_name",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "step_id": "merchant_summary",
+        "transformer": "aggregate",
+        "label": "分组聚合",
+        "description": null,
+        "inputs": [
+          "txn_with_merchant"
+        ],
+        "input_rows": {
+          "txn_with_merchant": 22072
+        },
+        "rows_out": 202,
+        "dropped_rows": 21870,
+        "duration_ms": 46,
+        "materialize_ms": 483,
+        "cached": false,
+        "params": {
+          "group_by": [
+            "merchant_id",
+            "merchant_name",
+            "category"
+          ],
+          "aggs": [
+            {
+              "name": "txn_cnt",
+              "func": "count",
+              "field": "*"
+            },
+            {
+              "name": "total_amount",
+              "func": "sum",
+              "field": "amount"
+            },
+            {
+              "name": "avg_amount",
+              "func": "avg",
+              "field": "amount"
+            }
+          ]
+        },
+        "schema_changes": {
+          "added": [
+            "txn_cnt",
+            "total_amount",
+            "avg_amount"
+          ],
+          "removed": [
+            "txn_id",
+            "account_id",
+            "cust_id",
+            "branch_id",
+            "product_id",
+            "amount",
+            "txn_ts",
+            "dt",
+            "status",
+            "city"
+          ],
+          "type_changed": []
+        },
+        "schema_out": [
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_name",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "txn_cnt",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "total_amount",
+            "type": "decimal(22,2)",
+            "nullable": true
+          },
+          {
+            "name": "avg_amount",
+            "type": "decimal(16,6)",
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "step_id": "final_output",
+        "transformer": "select",
+        "label": "字段选择",
+        "description": null,
+        "inputs": [
+          "merchant_summary"
+        ],
+        "input_rows": {
+          "merchant_summary": 202
+        },
+        "rows_out": 202,
+        "dropped_rows": 0,
+        "duration_ms": 38,
+        "materialize_ms": 339,
+        "cached": false,
+        "params": {
+          "columns": [
+            "merchant_id",
+            "merchant_name",
+            "category",
+            "txn_cnt",
+            "total_amount",
+            "avg_amount"
+          ]
+        },
+        "schema_changes": {
+          "added": [],
+          "removed": [],
+          "type_changed": []
+        },
+        "schema_out": [
+          {
+            "name": "merchant_id",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "merchant_name",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "txn_cnt",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "total_amount",
+            "type": "decimal(22,2)",
+            "nullable": true
+          },
+          {
+            "name": "avg_amount",
+            "type": "decimal(16,6)",
+            "nullable": true
+          }
+        ]
+      }
+    ]
+  }
+}
