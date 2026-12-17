@@ -40,6 +40,30 @@ EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 EMAIL_RATE_LIMIT_PER_DAY = 10  # 同一邮箱每天最多发 10 封验证码
 IP_RATE_LIMIT_PER_HOUR = 30  # 同一 IP 每小时最多 30 次验证码请求
 
+# 密码强度策略（与前端 frontend/auth.js 的 PASSWORD_COMMON / passwordChecks 保持一致）
+PASSWORD_MIN_LENGTH = 10
+PASSWORD_MAX_LENGTH = 128
+PASSWORD_COMMON = frozenset({
+    "password", "password1", "password12", "password123", "password1234",
+    "password123!", "passw0rd", "p@ssw0rd", "p@ssword1", "p@ssword123",
+    "12345678", "123456789", "1234567890", "1234567890!", "87654321",
+    "11111111", "00000000", "88888888", "66666666",
+    "qwerty123", "qwerty1234", "qwertyuiop", "qwer1234", "1q2w3e4r", "1qaz2wsx",
+    "zaq12wsx", "asdf1234", "asdfghjkl", "abc12345", "abc123456", "abcdef123",
+    "iloveyou1", "admin123", "admin1234", "admin12345", "welcome1", "welcome123",
+    "letmein1", "changeme", "changeme1", "woaini1314", "aa123456", "a12345678",
+    "a123456789", "leohongyc", "leohongyc2026", "leo2026", "hongyc2026",
+})
+# 4 位以上的顺序 / 键盘排列片段都算弱密码模式（正序、倒序都查）
+PASSWORD_SEQUENCES = (
+    "0123456789",
+    "abcdefghijklmnopqrstuvwxyz",
+    "qwertyuiop",
+    "asdfghjkl",
+    "zxcvbnm",
+)
+PASSWORD_REPEAT_RE = re.compile(r"(.)\1{3}")
+
 
 # ---------------------------------------------------------------------------
 # 环境变量 / 数据库绑定
@@ -231,11 +255,50 @@ def normalize_email(raw: str) -> str:
     return email
 
 
-def validate_password(password: str) -> str:
-    if not isinstance(password, str) or len(password) < 6:
-        raise HTTPException(status_code=400, detail="密码至少需要 6 位。")
-    if len(password) > 128:
-        raise HTTPException(status_code=400, detail="密码不能超过 128 位。")
+def _has_password_sequence(password: str) -> bool:
+    lowered = password.lower()
+    for row in PASSWORD_SEQUENCES:
+        for seq in (row, row[::-1]):
+            for i in range(len(seq) - 3):
+                if seq[i : i + 4] in lowered:
+                    return True
+    return False
+
+
+def validate_password(password: str, email: str = "") -> str:
+    """注册密码强度校验（服务端强制；前端 auth.js 有同一套规则）。
+
+    规则：10–128 位且不含空格；大写字母、小写字母、数字、特殊符号至少三类；
+    不含邮箱 @ 前的用户名；不是常见弱密码；不含 4 位以上连续重复或顺序字符。
+    """
+    if not isinstance(password, str) or len(password) < PASSWORD_MIN_LENGTH:
+        raise HTTPException(status_code=400, detail=f"密码至少需要 {PASSWORD_MIN_LENGTH} 位。")
+    if len(password) > PASSWORD_MAX_LENGTH:
+        raise HTTPException(status_code=400, detail=f"密码不能超过 {PASSWORD_MAX_LENGTH} 位。")
+    if any(ch.isspace() for ch in password):
+        raise HTTPException(status_code=400, detail="密码不能包含空格。")
+    classes = sum(
+        (
+            any("a" <= ch <= "z" for ch in password),
+            any("A" <= ch <= "Z" for ch in password),
+            any("0" <= ch <= "9" for ch in password),
+            any(not ch.isalnum() for ch in password),
+        )
+    )
+    if classes < 3:
+        raise HTTPException(
+            status_code=400, detail="密码需包含大写字母、小写字母、数字、特殊符号中的至少三类。"
+        )
+    lowered = password.lower()
+    if lowered in PASSWORD_COMMON:
+        raise HTTPException(status_code=400, detail="该密码过于常见，请换一个更难猜的密码。")
+    local = (email or "").split("@", 1)[0].strip().lower()
+    if len(local) >= 3 and local in lowered:
+        raise HTTPException(status_code=400, detail="密码不能包含邮箱地址中的用户名。")
+    if PASSWORD_REPEAT_RE.search(password):
+        raise HTTPException(status_code=400, detail="密码不能包含 4 位以上连续重复的字符。")
+    if _has_password_sequence(password):
+        raise HTTPException(status_code=400, detail="密码不能包含 4 位以上连续顺序的字符（如 1234、abcd）。")
     return password
 
 
@@ -453,7 +516,7 @@ async def register(
     }
     if allowlist and email not in allowlist:
         raise HTTPException(status_code=403, detail="当前仅开放给指定邮箱注册。")
-    validate_password(password)
+    validate_password(password, email)
     if not agree_terms:
         raise HTTPException(status_code=400, detail="请先阅读并同意服务条款与隐私政策。")
 

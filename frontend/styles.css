@@ -869,3 +869,48 @@ code {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---------- 密码强度提示 & 法律条款页 ---------- */
+.pw-rules {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.pw-rules li { display: flex; gap: 6px; align-items: flex-start; }
+.pw-rules li::before { content: "○"; flex: none; width: 12px; text-align: center; color: var(--border-strong); }
+.pw-rules li.ok { color: #166534; }
+.pw-rules li.ok::before { content: "✓"; color: #16a34a; }
+.checkbox-row a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+.legal-page { min-height: 100vh; display: flex; flex-direction: column; }
+.legal-wrap { flex: 1; padding: 44px 0 56px; }
+.legal-doc { max-width: 760px; margin: 0 auto; }
+.legal-doc h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: -0.01em; }
+.legal-meta { margin: 0 0 26px; color: var(--faint); font-size: 0.85rem; }
+.legal-doc h2 { margin: 30px 0 8px; font-size: 1.12rem; }
+.legal-doc p, .legal-doc li { color: var(--muted); font-size: 0.94rem; }
+.legal-doc ul, .legal-doc ol { margin: 8px 0; padding-left: 1.35em; }
+.legal-doc li + li { margin-top: 4px; }
+.legal-doc a { color: var(--text); }
+.legal-footer-nav {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legal-footer-nav a { color: var(--muted); text-decoration: none; }
+.legal-footer-nav a:hover { color: var(--text); }
+.legal-footer-nav .current { color: var(--text); font-weight: 600; }
+
+@media (max-width: 620px) {
+  .legal-doc h1 { font-size: 1.5rem; }
+}

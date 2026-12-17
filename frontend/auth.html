@@ -41,8 +41,12 @@
             </div>
             <div class="field">
               <label for="signup-password">Password</label>
-              <input id="signup-password" type="password" autocomplete="new-password" placeholder="Create a strong password" required minlength="6" />
-              <p class="field-hint">至少 6 位</p>
+              <input id="signup-password" type="password" autocomplete="new-password" placeholder="Create a strong password" required minlength="10" maxlength="128" aria-describedby="signup-pw-rules" />
+              <ul class="pw-rules" id="signup-pw-rules" aria-live="polite">
+                <li data-pw-rule="length">至少 10 位，不含空格</li>
+                <li data-pw-rule="classes">包含大写字母、小写字母、数字、特殊符号中的至少三类</li>
+                <li data-pw-rule="simple">不含邮箱用户名、常见弱密码，以及 4 位以上连续重复或顺序字符（如 aaaa、1234、abcd）</li>
+              </ul>
             </div>
             <div class="field">
               <label for="signup-confirm">Confirm Password</label>
@@ -54,7 +58,7 @@
             </div>
             <label class="checkbox-row">
               <input id="signup-agree" type="checkbox" />
-              <span>我已阅读并同意《服务条款》《使用政策》《服务特定条款》和《隐私政策》</span>
+              <span>我已阅读并同意 <a href="/legal/terms" target="_blank" rel="noopener">《服务条款》</a> <a href="/legal/use-policy" target="_blank" rel="noopener">《使用政策》</a> <a href="/legal/service-terms" target="_blank" rel="noopener">《服务特定条款》</a> 和 <a href="/legal/privacy" target="_blank" rel="noopener">《隐私政策》</a></span>
             </label>
             <div id="signup-alert" class="auth-alert" role="alert"></div>
             <button class="btn primary btn-block" type="submit" id="signup-submit">Continue</button>

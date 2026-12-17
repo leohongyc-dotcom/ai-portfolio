@@ -35,6 +35,85 @@
     return fallback;
   }
 
+  /* ---------- 密码强度规则（与后端 worker/src/auth.py 的 validate_password 一致） ---------- */
+  var PASSWORD_MIN_LENGTH = 10;
+  var PASSWORD_MAX_LENGTH = 128;
+  var PASSWORD_COMMON = {
+    "password": 1, "password1": 1, "password12": 1, "password123": 1, "password1234": 1,
+    "password123!": 1, "passw0rd": 1, "p@ssw0rd": 1, "p@ssword1": 1, "p@ssword123": 1,
+    "12345678": 1, "123456789": 1, "1234567890": 1, "1234567890!": 1, "87654321": 1,
+    "11111111": 1, "00000000": 1, "88888888": 1, "66666666": 1,
+    "qwerty123": 1, "qwerty1234": 1, "qwertyuiop": 1, "qwer1234": 1, "1q2w3e4r": 1, "1qaz2wsx": 1,
+    "zaq12wsx": 1, "asdf1234": 1, "asdfghjkl": 1, "abc12345": 1, "abc123456": 1, "abcdef123": 1,
+    "iloveyou1": 1, "admin123": 1, "admin1234": 1, "admin12345": 1, "welcome1": 1, "welcome123": 1,
+    "letmein1": 1, "changeme": 1, "changeme1": 1, "woaini1314": 1, "aa123456": 1, "a12345678": 1,
+    "a123456789": 1, "leohongyc": 1, "leohongyc2026": 1, "leo2026": 1, "hongyc2026": 1
+  };
+  var PASSWORD_SEQUENCES = ["0123456789", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+  function hasPasswordSequence(pwd) {
+    var lowered = pwd.toLowerCase();
+    for (var i = 0; i < PASSWORD_SEQUENCES.length; i += 1) {
+      var row = PASSWORD_SEQUENCES[i];
+      var variants = [row, row.split("").reverse().join("")];
+      for (var v = 0; v < variants.length; v += 1) {
+        for (var j = 0; j + 4 <= variants[v].length; j += 1) {
+          if (lowered.indexOf(variants[v].slice(j, j + 4)) !== -1) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function passwordRuleState(password, email) {
+    var pwd = password || "";
+    var lower = pwd.toLowerCase();
+    var classes = 0;
+    if (/[a-z]/.test(pwd)) classes += 1;
+    if (/[A-Z]/.test(pwd)) classes += 1;
+    if (/[0-9]/.test(pwd)) classes += 1;
+    if (/[^\p{L}\p{N}]/u.test(pwd)) classes += 1;
+    var local = (email || "").split("@")[0].trim().toLowerCase();
+    var weak = lower in PASSWORD_COMMON || (local.length >= 3 && lower.indexOf(local) !== -1) ||
+      /(.)\1{3}/.test(pwd) || hasPasswordSequence(pwd);
+    return {
+      length: pwd.length >= PASSWORD_MIN_LENGTH && pwd.length <= PASSWORD_MAX_LENGTH && !/\s/.test(pwd),
+      classes: classes >= 3,
+      simple: pwd.length > 0 && !weak,
+      weak: weak
+    };
+  }
+
+  // 与后端 validate_password 相同的规则和提示文案，只返回第一条不满足的原因
+  function passwordProblem(password, email) {
+    var pwd = password || "";
+    if (pwd.length < PASSWORD_MIN_LENGTH) return "密码至少需要 " + PASSWORD_MIN_LENGTH + " 位。";
+    if (pwd.length > PASSWORD_MAX_LENGTH) return "密码不能超过 " + PASSWORD_MAX_LENGTH + " 位。";
+    if (/\s/.test(pwd)) return "密码不能包含空格。";
+    var state = passwordRuleState(pwd, email);
+    if (!state.classes) return "密码需包含大写字母、小写字母、数字、特殊符号中的至少三类。";
+    var lower = pwd.toLowerCase();
+    if (lower in PASSWORD_COMMON) return "该密码过于常见，请换一个更难猜的密码。";
+    var local = (email || "").split("@")[0].trim().toLowerCase();
+    if (local.length >= 3 && lower.indexOf(local) !== -1) return "密码不能包含邮箱地址中的用户名。";
+    if (/(.)\1{3}/.test(pwd)) return "密码不能包含 4 位以上连续重复的字符。";
+    if (hasPasswordSequence(pwd)) return "密码不能包含 4 位以上连续顺序的字符（如 1234、abcd）。";
+    return "";
+  }
+
+  function updatePasswordRules() {
+    var list = q("signup-pw-rules");
+    var input = q("signup-password");
+    if (!list || !input) return;
+    var pwd = input.value;
+    var email = (q("signup-email") && q("signup-email").value || "").trim();
+    var state = passwordRuleState(pwd, email);
+    list.querySelectorAll("[data-pw-rule]").forEach(function (li) {
+      var key = li.getAttribute("data-pw-rule");
+      li.classList.toggle("ok", pwd.length > 0 && !!state[key]);
+    });
+  }
+
   async function postJson(url, body) {
     var res;
     try {
@@ -102,8 +181,10 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         return setAlert(alertEl, "请输入正确的邮箱地址。", "error");
       }
-      if (password.length < 6) {
-        return setAlert(alertEl, "密码至少需要 6 位。", "error");
+      var pwError = passwordProblem(password, email);
+      if (pwError) {
+        updatePasswordRules();
+        return setAlert(alertEl, pwError, "error");
       }
       if (password !== confirm) {
         return setAlert(alertEl, "两次输入的密码不一致。", "error");
@@ -216,6 +297,16 @@
   }
 
   /* ---------- 视图切换 ---------- */
+  // 条款链接在 label 里：点击链接时阻止事件冒泡，避免误勾选/取消「同意」复选框
+  document.querySelectorAll(".checkbox-row a").forEach(function (link) {
+    link.addEventListener("click", function (e) { e.stopPropagation(); });
+  });
+  var signupPw = q("signup-password");
+  if (signupPw) signupPw.addEventListener("input", updatePasswordRules);
+  var signupEmail = q("signup-email");
+  if (signupEmail) signupEmail.addEventListener("input", updatePasswordRules);
+  if (signupPw) updatePasswordRules();
+
   document.querySelectorAll("[data-goto]").forEach(function (link) {
     link.addEventListener("click", function (e) {
       e.preventDefault();

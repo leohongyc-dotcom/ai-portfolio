@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私政策 · Leo</title>
+  <meta name="description" content="Leo 个人作品集网站隐私政策" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="legal-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span>Leo</span>
+        <span class="brand-role">数据平台 · AI 全栈工程师</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/">返回首页</a>
+        <a href="/spark/">Spark 案例</a>
+        <a href="/demo/">AI Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-wrap">
+    <div class="container">
+      <article class="legal-doc">
+        <h1>隐私政策</h1>
+        <p class="legal-meta">生效日期：2026 年 12 月 17 日 · 运营者：Leo（个人开发者）</p>
+
+        <p>本隐私政策说明本站如何收集、使用、存储、共享和保护你的个人信息，以及你享有的权利。本站是个人作品集网站，仅在提供账号登录和 AI 对话 Demo 所必需的最小范围内收集信息。</p>
+
+        <h2>1. 我们收集的信息</h2>
+        <ul>
+          <li><strong>账号信息：</strong>你注册时填写的邮箱地址；你的密码不会以明文保存，仅保存经过 PBKDF2-HMAC-SHA256 加盐哈希后的结果；如填写邀请码，会记录所用邀请码。</li>
+          <li><strong>邮箱验证信息：</strong>验证码的 HMAC 摘要（不保存明文验证码）、用途、有效期与校验次数。</li>
+          <li><strong>登录会话信息：</strong>随机会话令牌（数据库中仅保存其 SHA-256 摘要）、签发时间、过期时间、浏览器 User-Agent、IP 地址的 HMAC 摘要。</li>
+          <li><strong>安全与限流记录：</strong>登录失败次数、锁定截止时间、最近登录时间，以及按 IP、邮箱或账号维度记录的验证码/登录/对话请求计数。</li>
+          <li><strong>访问日志：</strong>你访问本站时，托管与网络服务商（如 Cloudflare）可能按行业惯例记录 IP 地址、访问时间、请求地址、浏览器类型等日志信息。</li>
+          <li><strong>AI 对话内容：</strong>你发送给 AI 对话 Demo 的消息会被转发至第三方模型服务商处理；本站数据库不保存对话内容，它只存在于你当前浏览器页面中。</li>
+          <li>本站不使用广告 Cookie、统计分析 Cookie 或第三方追踪技术。</li>
+        </ul>
+
+        <h2>2. 信息的使用目的</h2>
+        <ul>
+          <li>创建账号、发送并校验邮箱验证码、维持登录状态；</li>
+          <li>提供 AI 对话 Demo 并转发至模型服务；</li>
+          <li>安全防护：识别异常登录、防止暴力破解、限流与防止接口滥用；</li>
+          <li>排查故障、维护与改进本站。</li>
+        </ul>
+        <p>本站不会出售、出租你的个人信息，也不会将其用于商业广告或与上述目的无关的用途。</p>
+
+        <h2>3. 共享与对外提供</h2>
+        <p>为提供本站功能，以下受托方或服务商可能会处理你的部分信息：</p>
+        <ul>
+          <li><strong>Cloudflare：</strong>网站托管、CDN、WAF 防护与 D1 数据库服务，数据存储于其全球网络节点；</li>
+          <li><strong>模型服务商：</strong>ToioTo 模型网关及其上游大模型服务商，处理你发送的对话消息以生成回复；</li>
+          <li><strong>邮件服务商：</strong>在启用真实邮件发送后（如 Resend、Brevo），会向其提供你的邮箱地址与验证码内容以发送验证邮件。</li>
+        </ul>
+        <p>除上述情形外，仅在法律法规要求或有权机关依法要求时，我们才可能披露相关信息。</p>
+
+        <h2>4. 存储地点与期限</h2>
+        <ul>
+          <li>本站部署在 Cloudflare 的全球网络，你的信息可能被存储或处理于中国大陆以外的地区；你使用本站即表示知悉并同意该等跨境传输。</li>
+          <li>账号信息在账号存续期间保存；验证码 10 分钟后失效；登录会话 7 天后失效；限流计数窗口过期后不再用于限流判断。</li>
+          <li>你可以通过下方邮箱申请删除账号及相关个人信息，我们会在核实身份后删除或匿名化处理。</li>
+        </ul>
+
+        <h2>5. 安全措施</h2>
+        <ul>
+          <li>密码采用 PBKDF2-HMAC-SHA256 加盐哈希，验证码与会话令牌仅保存摘要；</li>
+          <li>登录会话 Cookie 启用 HttpOnly 与 SameSite 属性，生产环境启用 Secure；</li>
+          <li>登录失败锁定、接口限流与同源校验等措施。</li>
+        </ul>
+        <p>但请理解，互联网传输和存储不存在绝对的安全，我们会尽力采取合理措施保护你的信息。</p>
+
+        <h2>6. 你的权利</h2>
+        <p>你有权查询、更正、删除你的个人信息，撤回同意或注销账号。请发送邮件至 <a href="mailto:leo.hongyc@gmail.com">leo.hongyc@gmail.com</a>，我们会在核实身份后 15 个工作日内答复处理。</p>
+
+        <h2>7. 未成年人</h2>
+        <p>本站是面向成年求职者与同行的个人作品集，不面向未满 18 周岁的未成年人。如我们发现在未获监护人同意的情况下收集了未成年人的个人信息，将尽快删除相关账号及数据。</p>
+
+        <h2>8. 本政策的更新</h2>
+        <p>我们可能不时更新本隐私政策，更新后的版本将在本页发布并标注生效日期；涉及重大变更时，会在页面显著位置提示。</p>
+
+        <h2>9. 联系方式</h2>
+        <p>如对本隐私政策或个人信息处理有任何疑问、意见或投诉，请联系 <a href="mailto:leo.hongyc@gmail.com">leo.hongyc@gmail.com</a>。</p>
+
+        <nav class="legal-footer-nav" aria-label="法律文件">
+          <a href="/legal/terms">服务条款</a>
+          <a href="/legal/use-policy">使用政策</a>
+          <a href="/legal/service-terms">服务特定条款</a>
+          <span class="current">隐私政策</span>
+          <a href="/">返回首页</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

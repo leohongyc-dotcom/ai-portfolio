@@ -157,7 +157,8 @@ class ChatResponse(BaseModel):
 
 class RegisterRequest(BaseModel):
     email: str = Field(..., max_length=254)
-    password: str = Field(..., min_length=6, max_length=128)
+    # 长度与强度统一交给 auth.validate_password 校验，返回中文的 400 提示
+    password: str = Field(..., min_length=1, max_length=128)
     invitation_code: str | None = Field(default=None, max_length=64)
     agree_terms: bool = False
 
