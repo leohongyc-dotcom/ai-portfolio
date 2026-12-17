@@ -25,7 +25,7 @@
           <a href="/demo/" class="active" aria-current="page">Demo</a>
           <a href="/#contact">联系</a>
         </nav>
-        <a class="nav-auth" id="nav-login" href="/auth.html?next=%2Fdemo%2F">登录</a>
+        <a class="nav-auth" id="nav-login" href="/auth?mode=signin&next=%2Fdemo%2F">登录</a>
         <span class="nav-user" id="nav-user" hidden>
           <span class="nav-user-email" id="nav-user-email"></span>
           <button type="button" class="nav-logout" id="nav-logout">退出</button>
@@ -48,7 +48,7 @@
         <div id="demo-locked" class="demo-locked" hidden>
           <p class="demo-locked-title">登录后使用 AI 对话</p>
           <p class="demo-locked-text" id="demo-locked-text">为了防止接口被滥用，在线 Demo 需要登录后才能对话，且每个账号有调用次数限制。</p>
-          <a class="btn primary" href="/auth.html?next=%2Fdemo%2F">登录 / 注册</a>
+          <a class="btn primary" href="/auth?mode=signin&next=%2Fdemo%2F">登录 / 注册</a>
         </div>
 
         <div class="demo-bar" id="demo-bar" hidden>

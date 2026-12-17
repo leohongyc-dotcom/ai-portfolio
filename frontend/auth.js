@@ -11,6 +11,7 @@
   }
 
   var views = { signup: q("view-signup"), verify: q("view-verify"), signin: q("view-signin") };
+  var authTabs = q("auth-tabs");
   var currentEmail = "";
   var resendTimer = null;
 
@@ -18,6 +19,32 @@
     Object.keys(views).forEach(function (key) {
       if (views[key]) views[key].hidden = key !== name;
     });
+    if (authTabs) {
+      authTabs.hidden = name === "verify";
+      authTabs.querySelectorAll("[data-view]").forEach(function (tab) {
+        var active = tab.getAttribute("data-view") === name;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.classList.toggle("active", active);
+      });
+    }
+    var label = name === "signin" ? "登录" : name === "signup" ? "注册" : "邮箱验证";
+    document.title = label + " · Leo · 数据平台 / AI 全栈工程师";
+  }
+
+  // 在登录 / 注册两种模式间切换，并把当前模式写进地址栏（刷新后仍停留在同一模式）
+  function go(name) {
+    if (name === "signup") {
+      setAlert(q("signup-alert"), "");
+    } else if (name === "signin") {
+      if (currentEmail) q("signin-email").value = currentEmail;
+      setAlert(q("signin-alert"), "");
+    }
+    show(name);
+    try {
+      var search = new URLSearchParams(location.search);
+      search.set("mode", name);
+      history.replaceState(null, "", location.pathname + "?" + search.toString() + location.hash);
+    } catch (err) { /* 忽略不支持 History API 的环境 */ }
   }
 
   function setAlert(el, message, kind) {
@@ -324,24 +351,23 @@
   if (signupEmail) signupEmail.addEventListener("input", updatePasswordRules);
   if (signupPw) updatePasswordRules();
 
+  if (authTabs) {
+    authTabs.querySelectorAll(".auth-tab").forEach(function (tab) {
+      tab.addEventListener("click", function () { go(tab.getAttribute("data-view")); });
+    });
+  }
+
   document.querySelectorAll("[data-goto]").forEach(function (link) {
     link.addEventListener("click", function (e) {
       e.preventDefault();
-      var target = link.getAttribute("data-goto");
-      if (target === "signup") {
-        setAlert(q("signup-alert"), "");
-        show("signup");
-      } else if (target === "signin") {
-        if (currentEmail) q("signin-email").value = currentEmail;
-        setAlert(q("signin-alert"), "");
-        show("signin");
-      }
+      go(link.getAttribute("data-goto"));
     });
   });
 
   /* ---------- 初始化视图 ---------- */
+  // 默认是「登录」；要看注册页用 ?mode=signup（顶部「注册」标签切换）
   var params = new URLSearchParams(location.search);
-  var initial = params.get("mode") === "signin" ? "signin" : "signup";
+  var initial = params.get("mode") === "signup" ? "signup" : "signin";
   if (initial === "signin" && params.get("email")) q("signin-email").value = params.get("email");
   show(initial);
 })();

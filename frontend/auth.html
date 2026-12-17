@@ -30,6 +30,12 @@
     <div class="auth-box">
       <div class="auth-card">
 
+        <!-- 登录 / 注册切换：两种模式明确区分 -->
+        <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="登录或注册">
+          <button type="button" class="auth-tab" data-view="signin" role="tab" aria-controls="view-signin" aria-selected="false">登录</button>
+          <button type="button" class="auth-tab" data-view="signup" role="tab" aria-controls="view-signup" aria-selected="false">注册</button>
+        </div>
+
         <!-- 注册：邮箱 + 密码 + 确认密码 + 邀请码（可选）+ 同意条款 -->
         <section id="view-signup" hidden>
           <h1 class="auth-title">Create Account</h1>
