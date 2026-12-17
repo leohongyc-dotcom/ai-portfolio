@@ -21,6 +21,8 @@ ToioTo 网关  https://api-c.reqtoken.com/v1
 ```
 
 - 前端没有任何构建步骤，纯 HTML / CSS / JS。
+- 多页面路径：`/` 主页、`/spark/` Spark 案例页、`/demo/` AI 对话 Demo、`/auth.html` 登录注册；页面之间通过顶栏切换，主页不内嵌 Demo 与长文案例。
+- Spark 案例页的结构与内容规划记录在 `docs/spark-case-study-structure.md`。
 - 后端一个 FastAPI 应用：`/api/health`、`/api/models`、`/api/chat`，以及登录体系的 `/api/auth/*`。
 - 账号数据存放在 Cloudflare D1（Serverless SQLite），迁移脚本在 `worker/migrations/`。
 - 所有配置走环境变量，核心代码不绑定任何平台专有 API —— 以后可以整套搬到自己的服务器（只改 `apiBase` 和 `TOIOTO_BASE_URL`）。
@@ -29,13 +31,17 @@ ToioTo 网关  https://api-c.reqtoken.com/v1
 
 ```
 ai-portfolio/
+├─ docs/
+│  └─ spark-case-study-structure.md  # Spark 案例页结构（任务核心）
 ├─ frontend/              # 静态前端（由 Worker Static Assets 托管）
-│  ├─ index.html
+│  ├─ index.html          # 精简首页（/）
+│  ├─ spark/index.html    # Spark 数据转换框架案例页（/spark/）
+│  ├─ demo/index.html     # AI 在线对话 Demo 页（/demo/）
 │  ├─ styles.css
-│  ├─ app.js
-│  ├─ auth.html            # 登录 / 注册 / 邮箱验证码页
+│  ├─ app.js              # 仅 Demo 页使用
+│  ├─ auth.html            # 登录 / 注册 / 邮箱验证码页（/auth.html）
 │  ├─ auth.js
-│  ├─ auth-client.js       # 首页导航的登录态展示与退出
+│  ├─ auth-client.js       # 各页面导航的登录态展示与退出
 │  ├─ config.js            # 名字 / 邮箱 / GitHub / apiBase 都在这里改
 │  ├─ favicon.svg
 │  └─ _headers

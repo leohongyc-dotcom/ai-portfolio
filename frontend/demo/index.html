@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 在线 Demo · Leo</title>
+  <meta name="description" content="本站后端的在线 AI 对话 Demo：FastAPI + Cloudflare Workers，登录后按账号限流使用。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js"></script>
+  <script src="/auth-client.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span data-site="name">Leo</span>
+        <span class="brand-role">数据平台 · AI 全栈工程师</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/spark/">Spark</a>
+          <a href="/demo/" class="active" aria-current="page">Demo</a>
+          <a href="/#contact">联系</a>
+        </nav>
+        <a class="nav-auth" id="nav-login" href="/auth.html?next=%2Fdemo%2F">登录</a>
+        <span class="nav-user" id="nav-user" hidden>
+          <span class="nav-user-email" id="nav-user-email"></span>
+          <button type="button" class="nav-logout" id="nav-logout">退出</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero container">
+      <p class="eyebrow">在线 Demo</p>
+      <h1>和本站后端聊两句</h1>
+      <p class="section-sub">对话框背后就是这个项目自己的 API：前端 → FastAPI → 多模型网关。回答由模型实时生成，仅供演示；<strong>AI 对话仅对登录用户开放</strong>，并按账号限制调用频率。</p>
+    </section>
+
+    <section class="demo-section container">
+      <div class="demo">
+        <p id="demo-loading" class="demo-loading">正在检查登录状态…</p>
+
+        <div id="demo-locked" class="demo-locked" hidden>
+          <p class="demo-locked-title">登录后使用 AI 对话</p>
+          <p class="demo-locked-text" id="demo-locked-text">为了防止接口被滥用，在线 Demo 需要登录后才能对话，且每个账号有调用次数限制。</p>
+          <a class="btn primary" href="/auth.html?next=%2Fdemo%2F">登录 / 注册</a>
+        </div>
+
+        <div class="demo-bar" id="demo-bar" hidden>
+          <div class="demo-field">
+            <label for="model-select">模型</label>
+            <select id="model-select" aria-label="选择模型"></select>
+          </div>
+          <span id="api-status" class="api-status" data-state="loading">连接中…</span>
+        </div>
+
+        <div id="chat-log" class="chat-log" aria-live="polite" hidden></div>
+
+        <form id="chat-form" class="chat-form" hidden>
+          <label class="sr-only" for="chat-input">输入消息</label>
+          <textarea id="chat-input" rows="2" maxlength="1000" placeholder="问点什么…… Enter 发送，Shift+Enter 换行"></textarea>
+          <button id="chat-send" type="submit" class="btn primary">发送</button>
+        </form>
+
+        <div class="chips" id="chips" hidden>
+          <button type="button" class="chip">Spark 数据倾斜怎么排查和优化？</button>
+          <button type="button" class="chip">RAG 和微调怎么选？</button>
+          <button type="button" class="chip">写一段 SQL：统计各科室异常检验项数量</button>
+        </div>
+      </div>
+      <p class="demo-note">这是作品集项目的能力演示；想了解数据工程方向，请看 <a href="/spark/">Spark 数据转换框架案例</a>。</p>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="eyebrow">联系</p>
+        <h2>聊聊？</h2>
+        <p class="footer-sub">正在寻找数据平台 / AI 全栈工程师机会，欢迎联系。</p>
+      </div>
+      <div class="contact-links">
+        <a class="btn primary" href="mailto:leo.hongyc@gmail.com">邮件联系</a>
+        <a class="btn ghost" href="https://github.com/leohongyc-dotcom" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-copy">
+      <span>© 2026 <span data-site="name">Leo</span></span>
+      <span>FastAPI + Cloudflare Workers</span>
+    </div>
+  </footer>
+</body>
+</html>

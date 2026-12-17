@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spark 数据转换框架 · Leo</title>
+  <meta name="description" content="配置驱动、插件化的 Spark 批量数据转换框架案例：架构设计、配置协议、数据质量、性能优化与 REST API 集成。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js"></script>
+  <script src="/auth-client.js" defer></script>
+</head>
+<body class="case-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span data-site="name">Leo</span>
+        <span class="brand-role">数据平台 · AI 全栈工程师</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/spark/" class="active" aria-current="page">Spark</a>
+          <a href="/demo/">Demo</a>
+          <a href="/#contact">联系</a>
+        </nav>
+        <a class="nav-auth" id="nav-login" href="/auth.html?next=%2Fspark%2F">登录</a>
+        <span class="nav-user" id="nav-user" hidden>
+          <span class="nav-user-email" id="nav-user-email"></span>
+          <button type="button" class="nav-logout" id="nav-logout">退出</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="case-hero container">
+      <p class="eyebrow">案例研究 · 数据平台</p>
+      <div class="case-title-row">
+        <h1>配置驱动的 Spark 批量数据转换框架</h1>
+        <span class="tag live">v0.1 · 可运行 + 实测</span>
+      </div>
+      <p class="lead">面向银行批量 ETL：把数据清洗、过滤、关联、聚合和数据质量校验，从散落的脚本抽离为可配置、可扩展、可测试的框架组件。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://github.com/leohongyc-dotcom/spark-transform-framework" target="_blank" rel="noopener">GitHub 源码</a>
+        <a class="btn ghost" href="#architecture">看架构设计</a>
+        <a class="btn ghost" href="#performance">看真实实测</a>
+      </div>
+      <ul class="hero-tags" aria-label="技术栈">
+        <li>PySpark</li>
+        <li>Spark SQL</li>
+        <li>DataFrame API</li>
+        <li>FastAPI</li>
+        <li>Data Quality</li>
+      </ul>
+
+      <div class="case-meta">
+        <div>
+          <span>项目定位</span>
+          <p>批量数据转换框架 · 参考实现</p>
+        </div>
+        <div>
+          <span>实测规模</span>
+          <p>120 万行合成银行交易 · local[4]</p>
+        </div>
+        <div>
+          <span>数据说明</span>
+          <p>合成银行数据，不含真实客户信息</p>
+        </div>
+      </div>
+
+      <div class="stat-strip" aria-label="关键数据">
+        <div><strong>11</strong><span>内置 Transformer</span></div>
+        <div><strong>6</strong><span>数据质量规则类型</span></div>
+        <div><strong>29</strong><span>自动化测试通过</span></div>
+        <div><strong>1.85x</strong><span>Broadcast Join 实测加速</span></div>
+      </div>
+
+      <nav class="case-toc" aria-label="页面目录">
+        <a href="#background">背景与目标</a>
+        <a href="#architecture">架构设计</a>
+        <a href="#config">配置示例</a>
+        <a href="#performance">性能实测</a>
+        <a href="#engineering">工程化</a>
+        <a href="#status">当前状态</a>
+      </nav>
+    </section>
+
+    <section id="background" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">01 / 背景与目标</p>
+        <h2>为什么做框架，而不是继续写任务脚本</h2>
+      </div>
+      <div class="case-two-col">
+        <div class="case-prose">
+          <p>银行批量数据平台里，清洗、关联、聚合和落库逻辑常常散落在一个个独立任务里。每来一个新需求，最常见做法是复制一份脚本再改 SQL：短期最快，但组件无法复用，数据质量规则和运行指标也各自为政，口径变更时很难评估影响面。</p>
+          <p>这个案例的目标，是把重复的批量转换能力收拢成一套框架：新增一条转换链路时，只需要写一份配置，复用已有 Transformer，必要时再注册一个自定义组件。</p>
+        </div>
+        <ul class="case-points">
+          <li><strong>配置驱动</strong><span>任务输入、转换步骤、质量规则和输出用 YAML / JSON 描述，少写重复代码。</span></li>
+          <li><strong>可扩展</strong><span>统一的 Transformer SPI 与注册机制，内置组件和第三方插件走同一套执行流程。</span></li>
+          <li><strong>可测试</strong><span>每个 Transformer 可以独立做输入输出断言，配置在提交 Spark 前就能校验。</span></li>
+          <li><strong>可观测</strong><span>每次运行记录每一步耗时、输入输出、质量指标与血缘事件。</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="architecture" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">02 / 架构设计</p>
+        <h2>从任务配置到 Spark 执行的分层结构</h2>
+        <p class="section-sub">把「配置解析」「执行编排」「转换逻辑」「质量校验」拆开，框架才能复用，组件才能独立演进。</p>
+      </div>
+
+      <ol class="arch-steps" aria-label="执行流程">
+        <li class="arch-step">
+          <span class="arch-index">01</span>
+          <strong>任务配置 / 元数据</strong>
+          <small>YAML / JSON · 环境变量 · 相对路径解析</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">02</span>
+          <strong>Schema 校验</strong>
+          <small>Pydantic 模型 · 插件 params_model</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">03</span>
+          <strong>DAG 编排</strong>
+          <small>输入引用 · 拓扑排序 · 环检测 · cache</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">04</span>
+          <strong>Transformer 执行</strong>
+          <small>插件注册表 · Spark DataFrame / SQL 表达式</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">05</span>
+          <strong>数据质量与隔离</strong>
+          <small>规则 mask · 一次聚合收集指标 · quarantine</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">06</span>
+          <strong>Sink / REST API / CLI</strong>
+          <small>写入策略 · runs JSON · lineage JSONL</small>
+        </li>
+      </ol>
+
+      <div class="cards two module-cards">
+        <article class="card">
+          <div class="card-top"><span class="tag">抽象</span><span class="card-index">Spec</span></div>
+          <h3>PipelineSpec / StepSpec</h3>
+          <p>把 YAML / JSON 解析成强类型对象；提交 Spark 前完成字段、类型、重复 ID 和依赖校验，把错误挡在任务启动前。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">扩展点</span><span class="card-index">SPI</span></div>
+          <h3>Transformer 插件接口</h3>
+          <p>每个组件声明自己的 <code>params_model</code>，实现统一的 <code>resolve_inputs</code> / <code>transform</code> 接口；支持代码注册和 Python entry point 自动发现。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">执行</span><span class="card-index">DAG</span></div>
+          <h3>DAG 与执行引擎</h3>
+          <p>解析步骤依赖与循环检测，按拓扑顺序执行；统一管理写入模式、cache 释放、步骤耗时、run 记录与 lineage 事件。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">质量</span><span class="card-index">DQ</span></div>
+          <h3>数据质量与隔离区</h3>
+          <p>支持 not_null、unique、range、accepted_values、expression、row_count；error 规则失败时先写 quarantine，再阻断 sink 写入。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="config" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">03 / 配置示例</p>
+        <h2>一条批量转换链路长什么样</h2>
+        <p class="section-sub">这是仓库里真实可运行的 <code>configs/bank_txn_summary.yaml</code>（为展示略有压缩），由框架翻译成 Spark 执行计划。</p>
+      </div>
+
+      <div class="config-grid">
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>configs/bank_txn_summary.yaml</span>
+            <span class="code-dots" aria-hidden="true">可运行</span>
+          </div>
+<pre><code>job: bank_txn_summary
+
+spark:
+  app_name: bank_txn_summary
+  shuffle_partitions: 4
+  conf: { spark.sql.adaptive.enabled: "true" }
+
+sources:
+  txn: { type: csv, path: ../data/bank_demo/dwd_txn.csv,
+         options: { header: true, inferSchema: true } }
+  merchants: { type: csv, path: ../data/bank_demo/merchants.csv,
+               options: { header: true, inferSchema: true } }
+
+transform:
+  - id: dedup_txn
+    type: deduplicate
+    input: txn
+    subset: [txn_id]
+
+  - id: valid_txn
+    type: filter
+    input: dedup_txn
+    condition: "amount IS NOT NULL AND CAST(amount AS DECIMAL(12,2)) &gt; 0 AND status = 'SUCCESS'"
+
+  - id: typed_txn
+    type: cast
+    columns: { amount: decimal(12,2) }
+
+  - id: txn_with_merchant
+    type: join
+    left: typed_txn
+    right: merchants
+    on: [merchant_id]
+    how: left
+    broadcast: true
+
+  - id: merchant_summary
+    type: aggregate
+    group_by: [merchant_id, merchant_name, category]
+    aggs:
+      - { name: txn_cnt, func: count, field: "*" }
+      - { name: total_amount, func: sum, field: amount }
+
+quality:
+  quarantine_path: ../data/processed/txn_summary_quarantine
+  fail_on_error: true
+  rules:
+    - { id: unique_merchant, type: unique, columns: [merchant_id] }
+    - { id: positive_total, type: expression, condition: "total_amount &gt; 0" }
+
+sink:
+  type: parquet
+  path: ../data/processed/txn_summary
+  mode: overwrite</code></pre>
+        </div>
+
+        <div class="case-prose config-notes">
+          <h3>配置如何驱动执行</h3>
+          <ul class="case-points compact">
+            <li><strong>先校验</strong><span>Pydantic 校验 Pipeline 结构，每个 Transformer 用自己的参数模型校验字段；<code>stf validate</code> 不启动 Spark 就能返回结果。</span></li>
+            <li><strong>再编排</strong><span>根据 <code>input</code> / <code>left</code> / <code>right</code> 等引用构建 DAG，拓扑排序并检测循环依赖，支持中间结果 cache。</span></li>
+            <li><strong>最后执行</strong><span>读 Source → 按序执行 Transformer → 质量校验/隔离 → 写 Sink；同时产出 runs JSON 与 lineage JSONL。</span></li>
+          </ul>
+          <p class="code-caption">扩展新组件只需实现 <code>Transformer</code> 接口并注册名称；也可以打包成 entry point 插件自动发现。内置 11 个 Transformer 全部有独立单测。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="performance" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">04 / 性能实测</p>
+        <h2>先定位瓶颈，再用数据说话</h2>
+        <p class="section-sub">把合成银行交易数据 <code>dwd_txn</code> 放大 50 倍到 120 万行（其中 30% 交易集中在热点商户 <code>M0001</code>），在 Spark 3.5.9 / <code>local[4]</code> / shuffle partitions=16 下跑对照实验：warm-up 后按随机顺序计时 3 次取中位数，shuffle、spill、tasks 来自 Spark REST API。</p>
+      </div>
+
+      <h3 class="perf-title">实验一：Join 策略对比</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>方案</th>
+              <th>中位耗时</th>
+              <th>相对基线</th>
+              <th>Shuffle Read</th>
+              <th>Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sort-Merge Join（关闭 broadcast / AQE）</td>
+              <td>1,758 ms</td>
+              <td>1.00x</td>
+              <td>0.56 MB</td>
+              <td>37</td>
+            </tr>
+            <tr>
+              <td>Broadcast Join</td>
+              <td>950 ms</td>
+              <td><strong>1.85x</strong></td>
+              <td>&lt;0.01 MB</td>
+              <td>21</td>
+            </tr>
+            <tr>
+              <td>Broadcast Join + AQE</td>
+              <td>958 ms</td>
+              <td>1.84x</td>
+              <td>&lt;0.01 MB</td>
+              <td>6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">逻辑：交易事实表 inner join 200 行商户维表，再按 category 聚合。广播小维表消掉了大表 shuffle：1.76s → 0.95s，shuffle read 0.56 MB → 不足 0.01 MB；AQE 进一步把 tasks 从 21 降到 6。</p>
+
+      <h3 class="perf-title">实验二：聚合数据倾斜对比</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>方案</th>
+              <th>中位耗时</th>
+              <th>相对基线</th>
+              <th>Tasks</th>
+              <th>Shuffle Read</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>普通 GROUP BY</td>
+              <td>1,015 ms</td>
+              <td>1.00x</td>
+              <td>20</td>
+              <td>&lt;0.01 MB</td>
+            </tr>
+            <tr>
+              <td>两阶段加盐聚合（8 buckets）</td>
+              <td>1,566 ms</td>
+              <td>0.65x</td>
+              <td>36</td>
+              <td>0.02 MB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">逻辑：按 merchant_id 聚合，M0001 占约 30% 交易。结果加盐反而更慢：map 端 partial aggregation 已经把 200 个 key 的中间结果压得很小，额外一轮 shuffle + key 展开的开销超过了倾斜收益。结论是<strong>不盲上加盐</strong>，是否启用要看 Spark UI 的 task 长尾、shuffle 量和实测。</p>
+
+      <div class="cards two optimization-cards">
+        <article class="card">
+          <div class="card-top"><span class="tag">Join / 小维表</span></div>
+          <h3>Broadcast Join 优先</h3>
+          <p>维表只有 200 行、远低于广播阈值时，显式 broadcast 让大表不再为 Join 做 shuffle；实测耗时下降 46%，Shuffle Read 基本归零。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">倾斜 / 判断</span></div>
+          <h3>先测量，再决定加盐</h3>
+          <p>数据倾斜不是“看到热点就加盐”：低并行度、可预聚合场景下两阶段加盐可能更慢。性能优化应该由 Spark UI 指标和对照实验驱动。</p>
+        </article>
+      </div>
+      <p class="table-note">结果来自本地单机 4 核与合成数据，不代表生产集群绝对值；完整实验与复现命令见仓库 <code>docs/benchmark.md</code> 和 <code>benchmark/benchmark_skew.py</code>。</p>
+    </section>
+
+    <section id="engineering" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">05 / 工程化与边界</p>
+        <h2>能交付、能维护，才叫框架</h2>
+      </div>
+      <div class="eng-grid">
+        <div class="eng-panel">
+          <h3>工程化</h3>
+          <ul class="check-list">
+            <li><strong>自动化测试</strong>：29 个 pytest 用例，覆盖配置校验、插件注册、DAG 拓扑/环检测、11 个内置 Transformer、质量规则/隔离区、端到端 engine 和 FastAPI 接口。</li>
+            <li><strong>持续集成</strong>：GitHub Actions（Ubuntu + Java 17 + Python 3.11）安装依赖并运行 <code>pytest -q</code>。</li>
+            <li><strong>本地环境</strong>：Dockerfile + docker-compose 启动 REST API，支持 <code>STF_ALLOWED_BASE_DIR</code> 数据路径限制。</li>
+            <li><strong>集成接口</strong>：FastAPI 提供插件列表、配置校验、提交运行、查询运行结果与 OpenAPI 文档；CLI 提供 validate/run/list-transforms/serve。</li>
+            <li><strong>可观测性</strong>：每次运行输出 steps 耗时、quality 指标、<code>runs/&lt;run_id&gt;.json</code> 与 <code>lineage/&lt;run_id&gt;.jsonl</code>。</li>
+          </ul>
+        </div>
+        <div class="eng-panel">
+          <h3>安全与边界</h3>
+          <ul class="check-list">
+            <li><strong>受控插件</strong>：只允许注册过的 Transformer 和 Pydantic 校验过的参数，不执行用户提交的任意 Python / Java 代码。</li>
+            <li><strong>API 边界</strong>：默认只监听 127.0.0.1；支持 <code>X-API-Key</code> 鉴权与路径白名单；公网展示只暴露校验与预计算样例，不暴露任意配置执行。</li>
+            <li><strong>数据脱敏</strong>：演示与 benchmark 全部使用合成银行数据，不含真实客户信息。</li>
+            <li><strong>定位清晰</strong>：聚焦批量数据转换与框架开发，不把重点放在实时流处理。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="status" class="case-section container">
+      <div class="callout">
+        <div>
+          <p class="eyebrow">06 / 当前状态</p>
+          <h2>v0.1 已跑通，并产出了可复现的实测证据</h2>
+        </div>
+        <div>
+          <p>6 步示例流水线（dedup → filter → cast → broadcast join → aggregate → select）已在 24,000 行合成银行数据上运行成功，输出 200 个商户汇总，全部质量规则通过；120 万行 benchmark、29 个测试和 FastAPI 接口均已跑通。后续方向：接入 HDFS/S3 数据源、Delta/Iceberg MERGE 幂等写入、Airflow / DolphinScheduler 调度集成、更多数据质量与血缘适配。</p>
+          <p class="code-caption"><a href="https://github.com/leohongyc-dotcom/spark-transform-framework" target="_blank" rel="noopener">查看源代码、完整配置与 benchmark 复现步骤 →</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="eyebrow">联系</p>
+        <h2>聊聊？</h2>
+        <p class="footer-sub">正在寻找数据平台 / AI 全栈工程师机会，欢迎联系。</p>
+      </div>
+      <div class="contact-links">
+        <a class="btn primary" href="mailto:leo.hongyc@gmail.com">邮件联系</a>
+        <a class="btn ghost" href="https://github.com/leohongyc-dotcom" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-copy">
+      <span>© 2026 <span data-site="name">Leo</span></span>
+      <span>FastAPI + Cloudflare Workers</span>
+    </div>
+  </footer>
+</body>
+</html>
