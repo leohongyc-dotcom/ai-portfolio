@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Leo · 数据平台 / AI 全栈工程师</title>
-  <meta name="description" content="医疗数据背景，做过数据、前端、后端。关注 Spark 数据转换框架与 AI 应用工程化。" />
+  <meta name="description" content="医疗数据背景，做过数据、前端和后端。这里是我的 Spark 数据转换框架与 AI 应用项目。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="/config.js"></script>
@@ -36,10 +36,10 @@
   <main id="top">
     <section class="hero home-hero container">
       <p class="eyebrow">求职中 · 数据平台 / AI 全栈工程师</p>
-      <h1>把数据转换和 AI 应用，<br />做成可复用的工程系统。</h1>
-      <p class="lead">医疗数据背景，做过数据、前端、后端。关注两件事：用 Spark 把批量数据转换抽象成可配置、可扩展的框架；把大模型真正接进可靠、可部署的产品。</p>
+      <h1>做数据平台，<br />也做能上线的 AI 应用。</h1>
+      <p class="lead">医疗数据背景，做过数据、前端和后端。这里是我最近的项目：一个配置驱动的 Spark 数据转换框架（以及一个用于理解原理的迷你版），和这个已经上线的 AI 应用。</p>
       <div class="hero-actions">
-        <a class="btn primary" href="/spark/">查看 Spark 案例</a>
+        <a class="btn primary" href="/spark/">查看 Spark 项目</a>
         <a class="btn ghost" href="/demo/">在线 AI Demo</a>
       </div>
       <ul class="hero-tags" aria-label="关键词">
@@ -53,21 +53,21 @@
 
     <section id="projects" class="section container">
       <div class="section-head">
-        <p class="eyebrow">精选项目</p>
-        <h2>三个入口，按方向查看</h2>
+        <p class="eyebrow">项目</p>
+        <h2>主要项目</h2>
       </div>
       <div class="cards">
         <a class="card card-link" href="/spark/">
           <div class="card-top">
-            <span class="tag live">案例研究</span>
+            <span class="tag live">已开源</span>
             <span class="card-index">01</span>
           </div>
           <h3>Spark 数据转换框架</h3>
-          <p>配置驱动、插件化的 Spark 批量数据转换框架：清洗、关联、聚合、数据质量校验与 REST API 集成。</p>
+          <p>配置驱动的 Spark 批量数据转换框架：用 YAML 描述清洗、关联、聚合和数据质量规则，支持插件扩展与 REST API。</p>
           <ul class="stack">
-            <li>PySpark</li><li>Spark SQL</li><li>FastAPI</li><li>Data Quality</li>
+            <li>PySpark</li><li>Spark SQL</li><li>FastAPI</li><li>数据质量</li>
           </ul>
-          <span class="text-link">查看案例 →</span>
+          <span class="text-link">查看项目 →</span>
         </a>
 
         <a class="card card-link" href="/demo/">
@@ -75,25 +75,25 @@
             <span class="tag live">已上线</span>
             <span class="card-index">02</span>
           </div>
-          <h3>AI 作品集与在线对话</h3>
-          <p>本站自身：Cloudflare Workers + Python FastAPI，带登录鉴权与按账号限流的多模型对话 Demo。</p>
+          <h3>本站与 AI 对话 Demo</h3>
+          <p>这个网站本身：Cloudflare Workers 托管前端，Python FastAPI 跑在 Workers 上，D1 存账号和限流记录，支持多模型对话。</p>
           <ul class="stack">
-            <li>FastAPI</li><li>Cloudflare Workers</li><li>D1</li><li>ToioTo</li>
+            <li>FastAPI</li><li>Cloudflare Workers</li><li>D1</li><li>LLM API</li>
           </ul>
           <span class="text-link">打开 Demo →</span>
         </a>
 
         <a class="card card-link" href="/lab03/">
           <div class="card-top">
-            <span class="tag">从 0 到 1</span>
+            <span class="tag">练习项目</span>
             <span class="card-index">03</span>
           </div>
-          <h3>Lab03 · 迷你转换框架</h3>
-          <p>12 个模块、1,088 行手写的迷你版：YAML 配置 → 算子注册表 → 质量校验 → FastAPI 异步接口，58 个 pytest 用例通过。</p>
+          <h3>迷你 Spark 转换框架（Lab03）</h3>
+          <p>按自己的理解从零实现的一个小框架：YAML 描述任务，框架负责校验、执行和质量检查，并暴露异步 REST 接口。用来把配置驱动和插件化的机制跑通。</p>
           <ul class="stack">
             <li>PySpark</li><li>Pydantic</li><li>FastAPI</li><li>pytest</li>
           </ul>
-          <span class="text-link">看框架拆解 →</span>
+          <span class="text-link">查看实现 →</span>
         </a>
       </div>
       <p class="more-note">其他方向：检验报告解读 RAG（规划中）· 多模型横评（规划中）</p>
@@ -101,8 +101,8 @@
 
     <section id="about" class="section container about-solo">
       <p class="eyebrow">关于</p>
-      <h2>从业务数据到可用系统</h2>
-      <p>医疗数据行业出身，做过数据、前端、后端，熟悉数据从采集、建模到呈现的完整链路。现在专注数据平台与 AI 应用工程化：关注可复用抽象、清晰的边界和交付质量。</p>
+      <h2>关于我</h2>
+      <p>在医疗数据行业工作，做过数据开发、前端和后端，熟悉数据从采集、清洗到展示的流程。最近主要把精力放在两件事上：Spark 批量数据转换的框架设计，以及把大模型接入有登录、限流和部署的 Web 应用。这个网站也是我自己的项目，部署在 Cloudflare Workers 上。</p>
     </section>
   </main>
 
@@ -110,7 +110,7 @@
     <div class="container footer-inner">
       <div>
         <p class="eyebrow">联系</p>
-        <h2>聊聊？</h2>
+        <h2>联系我</h2>
         <p class="footer-sub">正在寻找数据平台 / AI 全栈工程师机会，欢迎联系。</p>
       </div>
       <div class="contact-links">

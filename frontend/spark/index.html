@@ -36,10 +36,10 @@
 
   <main>
     <section class="case-hero container">
-      <p class="eyebrow">案例研究 · 数据平台</p>
+      <p class="eyebrow">项目介绍 · 数据平台</p>
       <div class="case-title-row">
         <h1>配置驱动的 Spark 批量数据转换框架</h1>
-        <span class="tag live">v0.1 · 可运行 + 实测</span>
+        <span class="tag live">v0.1 · 可运行</span>
       </div>
       <p class="lead">面向银行批量 ETL：把数据清洗、过滤、关联、聚合和数据质量校验，从散落的脚本抽离为可配置、可扩展、可测试的框架组件。</p>
       <div class="hero-actions">
@@ -61,7 +61,7 @@
           <p>批量数据转换框架 · 参考实现</p>
         </div>
         <div>
-          <span>实测规模</span>
+          <span>测试数据</span>
           <p>120 万行合成银行交易 · local[4]</p>
         </div>
         <div>
@@ -389,7 +389,7 @@ sink:
       <div class="callout">
         <div>
           <p class="eyebrow">07 / 当前状态</p>
-          <h2>v0.1 已跑通，并产出了可复现的实测证据</h2>
+          <h2>v0.1 已跑通，示例和性能实验都可以复现</h2>
         </div>
         <div>
           <p>6 步示例流水线（dedup → filter → cast → broadcast join → aggregate → select）已在 24,000 行合成银行数据上运行成功：过滤剔除 1,930 条无效交易，保留 22,070 条进入关联与聚合，输出 200 个商户汇总；另有 120 万行 benchmark、32 个测试、FastAPI 接口和含异常数据演练的数据实验台均已跑通。后续方向：接入 HDFS/S3 数据源、Delta/Iceberg MERGE 幂等写入、Airflow / DolphinScheduler 调度集成、更多数据质量与血缘适配。</p>
@@ -401,12 +401,12 @@ sink:
     <section id="lab03" class="case-section container">
       <div class="callout">
         <div>
-          <p class="eyebrow">延伸 · 从 0 到 1</p>
-          <h2>1,088 行的迷你版实现</h2>
+          <p class="eyebrow">另一个实现</p>
+          <h2>更小的迷你版：Lab03</h2>
         </div>
         <div>
-          <p>看完完整框架，也可以看我把核心机制拆成一个 12 个模块、1,088 行的迷你版 <strong>Lab03</strong>：五层架构、12 个算子、5 类质量规则、58 个 pytest 用例和 FastAPI 异步接口，每个文件都能单独拎出来讲清楚。</p>
-          <p class="code-caption"><a href="/lab03/">查看 Lab03 · 迷你数据转换框架 →</a></p>
+          <p>如果想先看一个更小、更容易读完的实现，可以看 <strong>Lab03</strong>：只保留核心链路，用 YAML 配置驱动算子执行，附带质量检查和 FastAPI 接口。</p>
+          <p class="code-caption"><a href="/lab03/">查看 Lab03 →</a></p>
         </div>
       </div>
     </section>
@@ -416,7 +416,7 @@ sink:
     <div class="container footer-inner">
       <div>
         <p class="eyebrow">联系</p>
-        <h2>聊聊？</h2>
+        <h2>联系我</h2>
         <p class="footer-sub">正在寻找数据平台 / AI 全栈工程师机会，欢迎联系。</p>
       </div>
       <div class="contact-links">
