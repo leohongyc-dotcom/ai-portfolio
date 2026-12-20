@@ -42,7 +42,7 @@
     <section class="case-hero container">
       <p class="eyebrow">Lab03 · 从 0 到 1 · 框架拆解</p>
       <div class="case-title-row">
-        <h1>700 行，手写一个迷你 Spark 转换框架</h1>
+        <h1>1,088 行，手写一个迷你 Spark 转换框架</h1>
         <span class="tag live">可运行 · 58 个测试通过</span>
       </div>
       <p class="lead">不是又一个生产框架，而是一次把「配置驱动 + 插件化 + 数据质量 + REST API」亲手落一遍的练习：一份 YAML 描述清洗、关联、聚合，框架负责校验、执行、落盘。</p>
@@ -61,7 +61,7 @@
       <div class="case-meta">
         <div>
           <span>项目定位</span>
-          <p>学习型迷你框架 · 约 700 行</p>
+          <p>学习型迷你框架 · 12 个模块 · 1,088 行</p>
         </div>
         <div>
           <span>实测规模</span>
@@ -96,7 +96,7 @@
       </div>
       <div class="case-two-col">
         <div class="case-prose">
-          <p>完整的 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台和 benchmark。为了真正吃透其中每个抽象为什么存在，我又拆了一个约 700 行的迷你版：只保留最核心的骨架，但把「配置 → 校验 → 执行 → 质量 → 接口」全链路跑通。</p>
+          <p>完整的 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台和 benchmark。为了真正吃透其中每个抽象为什么存在，我又拆了一个 12 个模块、1,088 行的迷你版：只保留最核心的骨架，但把「配置 → 校验 → 执行 → 质量 → 接口」全链路跑通。</p>
           <p>它回答的是几个经典追问：为什么要有独立的配置层？为什么扩展点要用注册表？为什么作业提交要返回 202 而不是同步等？代码量不大，但每个选择都能在代码里指出落点。</p>
         </div>
         <ul class="case-points">
@@ -382,7 +382,7 @@ def t_sample(df, params: SampleParams, inputs):
           <h2>想看作生产向的完整案例？</h2>
         </div>
         <div>
-          <p>这个 Lab 刻意做小：约 700 行、只保留核心机制，方便把每个抽象讲清楚。完整版 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台、120 万行 benchmark、32 个测试与 GitHub Actions CI。</p>
+          <p>这个 Lab 刻意做小：12 个模块、1,088 行、只保留核心机制，方便把每个抽象讲清楚。完整版 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台、120 万行 benchmark、32 个测试与 GitHub Actions CI。</p>
           <p class="code-caption"><a href="/spark/">回到 Spark 数据转换框架案例 →</a></p>
         </div>
       </div>
