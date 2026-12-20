@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN" class="auth-pending">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab03 · 迷你数据转换框架 · Leo</title>
+  <meta name="description" content="从 0 到 1 手写的迷你 Spark 数据转换框架：五层架构、配置驱动、算子注册、质量校验与 FastAPI 异步接口，58 个 pytest 用例。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js"></script>
+  <script src="/auth-client.js"></script>
+</head>
+<body class="case-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-name" data-site="name">Leo</span>
+        <span class="brand-role">数据平台 · AI 全栈工程师</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/spark/" class="active" aria-current="page">Spark</a>
+        <a href="/demo/">Demo</a>
+        <a href="/#contact">联系</a>
+      </nav>
+      <div class="auth-area">
+        <a class="auth-link" href="/auth?mode=signin&next=%2Flab03%2F">登录</a>
+        <button class="user-chip" hidden type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="user-avatar" data-user-initial>L</span>
+          <span class="user-name" data-user-name>用户</span>
+          <span class="user-caret">▾</span>
+        </button>
+        <div class="user-menu" hidden role="menu">
+          <span class="user-menu-email" data-user-email></span>
+          <button class="user-menu-signout" type="button" role="menuitem">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="case-hero container">
+      <p class="eyebrow">Lab03 · 从 0 到 1 · 框架拆解</p>
+      <div class="case-title-row">
+        <h1>700 行，手写一个迷你 Spark 转换框架</h1>
+        <span class="tag live">可运行 · 58 个测试通过</span>
+      </div>
+      <p class="lead">不是又一个生产框架，而是一次把「配置驱动 + 插件化 + 数据质量 + REST API」亲手落一遍的练习：一份 YAML 描述清洗、关联、聚合，框架负责校验、执行、落盘。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#architecture">看五层架构</a>
+        <a class="btn ghost" href="#config">看配置示例</a>
+        <a class="btn ghost" href="/spark/">完整框架案例 →</a>
+      </div>
+      <ul class="hero-tags" aria-label="技术栈">
+        <li>PySpark</li>
+        <li>Spark SQL</li>
+        <li>Pydantic</li>
+        <li>FastAPI</li>
+        <li>pytest</li>
+      </ul>
+      <div class="case-meta">
+        <div>
+          <span>项目定位</span>
+          <p>学习型迷你框架 · 约 700 行</p>
+        </div>
+        <div>
+          <span>实测规模</span>
+          <p>24,000 行合成银行交易 · local[4]</p>
+        </div>
+        <div>
+          <span>数据说明</span>
+          <p>合成银行数据，不含真实客户信息</p>
+        </div>
+      </div>
+      <div class="stat-strip" aria-label="关键数据">
+        <div><strong>5</strong><span>层架构</span></div>
+        <div><strong>12</strong><span>注册算子</span></div>
+        <div><strong>5</strong><span>类质量规则</span></div>
+        <div><strong>58</strong><span>pytest 用例通过</span></div>
+      </div>
+      <nav class="case-toc" aria-label="页面目录">
+        <a href="#why">为什么做</a>
+        <a href="#architecture">五层架构</a>
+        <a href="#config">配置示例</a>
+        <a href="#extend">扩展点</a>
+        <a href="#results">实测结果</a>
+        <a href="#api-tests">API 与测试</a>
+        <a href="#tradeoffs">取舍与边界</a>
+      </nav>
+    </section>
+
+    <section id="why" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">01 / 为什么做</p>
+        <h2>把框架设计，从「看懂」变成「做过」</h2>
+      </div>
+      <div class="case-two-col">
+        <div class="case-prose">
+          <p>完整的 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台和 benchmark。为了真正吃透其中每个抽象为什么存在，我又拆了一个约 700 行的迷你版：只保留最核心的骨架，但把「配置 → 校验 → 执行 → 质量 → 接口」全链路跑通。</p>
+          <p>它回答的是几个经典追问：为什么要有独立的配置层？为什么扩展点要用注册表？为什么作业提交要返回 202 而不是同步等？代码量不大，但每个选择都能在代码里指出落点。</p>
+        </div>
+        <ul class="case-points">
+          <li><strong>配置说做什么</strong><span>YAML 描述 source / inputs / transforms / checks / target / resources，不写 Spark 代码。</span></li>
+          <li><strong>代码决定怎么做</strong><span>引擎把配置编译成执行计划，算子只关心自己的参数和执行逻辑。</span></li>
+          <li><strong>坏配置早失败</strong><span>编译阶段查算子名、校验参数、检查语义，不启动 Spark 也能报错。</span></li>
+          <li><strong>可验证的工程化</strong><span>58 个 pytest 用例覆盖算子、配置契约、质量规则、引擎和 API。</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="architecture" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">02 / 五层架构</p>
+        <h2>五个层次，一条执行链路</h2>
+        <p class="section-sub">每一层只做一件事，层与层之间用清晰的模型和返回值衔接。</p>
+      </div>
+
+      <ol class="arch-steps" aria-label="架构分层">
+        <li class="arch-step">
+          <span class="arch-index">01</span>
+          <strong>接口层 · CLI</strong>
+          <small>run / validate / list-operators<br>不启动 Spark 也能先校验配置</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">02</span>
+          <strong>接口层 · REST</strong>
+          <small>POST /v1/jobs · GET /v1/jobs/{id}<br>GET /v1/operators · GET /health</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">03</span>
+          <strong>配置层</strong>
+          <small>config.py：pydantic 模型，extra=forbid<br>source · inputs · transforms · checks · target · resources</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">04</span>
+          <strong>解析层</strong>
+          <small>engine.compile_plan()<br>算子名查表 → 参数模型校验 → 语义检查</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">05</span>
+          <strong>执行层</strong>
+          <small>engine.run_job()<br>Reader → Transformer 链 → checks → Writer</small>
+        </li>
+        <li class="arch-step">
+          <span class="arch-index">06</span>
+          <strong>算子与质量</strong>
+          <small>registry.py + transforms.py：12 个注册算子<br>quality.py：5 类质量规则</small>
+        </li>
+      </ol>
+
+      <div class="cards two module-cards">
+        <article class="card">
+          <div class="card-top"><span class="tag">配置</span><span class="card-index">Config</span></div>
+          <h3>强类型配置模型</h3>
+          <p>Pydantic 定义 <code>JobConfig</code>，<code>extra="forbid"</code> 拒绝未知字段；<code>schema_version</code> 和 <code>version</code> 分别管配置格式与作业版本。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">编译</span><span class="card-index">Compile</span></div>
+          <h3>编译期 fail fast</h3>
+          <p><code>compile_plan()</code> 先查算子注册表，再把参数交给算子自己的 Pydantic 模型校验，最后检查语义（例如 join 引用的 input 必须已声明）；全部在启动 Spark 前完成。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">扩展</span><span class="card-index">Registry</span></div>
+          <h3>注册中心与 12 个算子</h3>
+          <p>新算子 = 一个函数 + <code>@REGISTRY.register</code>，引擎不改、配置模型不改。内置 <code>filter</code> / <code>join</code> / <code>aggregate</code> / <code>dedup</code> 等，以及用 <code>{input}</code> 引用上游表的 <code>sql</code> 逃生舱。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">治理与接口</span><span class="card-index">DQ + API</span></div>
+          <h3>质量校验与异步 API</h3>
+          <p>写入前执行 5 类 checks：not_null / unique / accepted_values / range / row_count；<code>POST /v1/jobs</code> 返回 202 + <code>Location</code>，支持 <code>Idempotency-Key</code> 幂等与状态轮询。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="config" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">03 / 配置示例</p>
+        <h2>一条「关联 + 聚合」链路长什么样</h2>
+        <p class="section-sub">这是仓库里真实可运行的 <code>configs/merchant_daily_metric.yaml</code>（为展示略有压缩）：交易明细先过滤出成功交易，再关联商户维表，按日期 × 品类聚合。</p>
+      </div>
+
+      <div class="config-grid">
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>configs/merchant_daily_metric.yaml</span>
+            <span class="code-dots" aria-hidden="true">可运行</span>
+          </div>
+<pre><code>schema_version: "1"
+name: merchant_daily_metric
+version: "1.0.0"
+
+source:
+  type: csv
+  path: data/synthetic/bank_demo/dwd_txn.csv
+  where: "status = 'SUCCESS'"
+  options: {header: "true", inferSchema: "true"}
+
+inputs:
+  merchants: {type: csv, path: data/synthetic/bank_demo/merchants.csv}
+
+transforms:
+  - op: cast
+    params: {columns: {amount: "decimal(12,2)"}}
+  - op: join
+    params: {input: merchants, "on": [merchant_id], how: left}
+  - op: fill_null
+    params: {columns: [category], value: "未知"}
+  - op: aggregate
+    params:
+      group_by: [dt, category]
+      aggs:
+        - {func: count, column: "*", alias: txn_cnt}
+        - {func: sum, column: amount, alias: total_amount}
+  - op: with_column
+    params: {name: avg_amount, expr: "round(total_amount / txn_cnt, 2)"}
+
+checks:
+  - {type: not_null, column: dt}
+  - {type: not_null, column: category}
+  - {type: row_count, min_rows: 100}
+
+target:
+  type: parquet
+  path: data/processed/lab03_framework/merchant_daily_metric
+  mode: overwrite
+  partition_by: [dt]
+
+resources: {shuffle_partitions: 4}</code></pre>
+        </div>
+
+        <div class="case-prose config-notes">
+          <h3>配置如何驱动执行</h3>
+          <ul class="case-points compact">
+            <li><strong>先校验</strong><span>Pydantic 校验配置结构，每个算子用自己的参数模型校验字段；<code>validate</code> 不启动 Spark 就能返回结果。</span></li>
+            <li><strong>再编译</strong><span>按顺序把算子查表、校验、拼成执行计划；未声明的 input、未知算子、错误类型都在这一步暴露。</span></li>
+            <li><strong>最后执行</strong><span>Reader → Transformer 链 → checks → Writer；中间算子只做 DataFrame 转换，全链只在最后写一次，不额外 collect / count。</span></li>
+          </ul>
+          <p class="code-caption">一个真实的 YAML 坑：YAML 1.1 里不加引号的 <code>on</code> 会被解析成布尔值 <code>True</code>（Norway problem）。所以配置里写成 <code>"on": [merchant_id]</code>；一旦写错，编译期就会报错，而不是运行到一半才炸。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="extend" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">04 / 扩展点</p>
+        <h2>新增一个算子，需要改哪里？</h2>
+        <p class="section-sub">只写一个参数模型和一个函数，用装饰器注册；引擎、CLI 和 API 自动认识它。</p>
+      </div>
+
+      <div class="config-grid">
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>transforms.py · 新增 sample 算子</span>
+            <span class="code-dots" aria-hidden="true">3 步</span>
+          </div>
+<pre><code>class SampleParams(ParamsModel):
+    fraction: float
+
+@REGISTRY.register("sample", SampleParams, "按比例抽样")
+def t_sample(df, params: SampleParams, inputs):
+    return df.sample(fraction=params.fraction, seed=42)
+
+# 配置里就能直接写：
+# transforms:
+#   - op: sample
+#     params: {fraction: 0.1}</code></pre>
+        </div>
+
+        <div class="case-prose config-notes">
+          <h3>注册即扩展</h3>
+          <ul class="case-points compact">
+            <li><strong>参数有模型</strong><span>每个算子声明自己的 <code>ParamsModel</code>，提交前由 Pydantic 校验类型和必填项。</span></li>
+            <li><strong>执行是纯函数</strong><span><code>(df, params, inputs) → DataFrame</code>，单元测试只需要构造一个小 DataFrame。</span></li>
+            <li><strong>目录可发现</strong><span>注册表同时驱动 <code>list-operators</code>、配置校验和 REST 元数据接口，新算子自动出现。</span></li>
+          </ul>
+          <p class="code-caption">内置 12 个算子：filter · select · drop · rename · cast · with_column · fill_null · join · aggregate · dedup · sql · repartition。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">05 / 实测结果</p>
+        <h2>两份真实配置，跑在合成银行数据上</h2>
+        <p class="section-sub">2026-12-20 在本地 Spark 3.5.9 / <code>local[4]</code> 上运行 <code>run_demo.py</code> 与 <code>pytest</code> 的实测结果；数据为合成银行数据。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>实测结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pytest tests</td>
+              <td>58 个用例全部通过（算子 14 · 配置契约 12 · 质量规则 7 · 注册中心 5 · 引擎 9 · API 11）</td>
+            </tr>
+            <tr>
+              <td>dwd_txn_clean</td>
+              <td>输入 24,000 行 → 输出 24,000 行（11 列，按 dt 分区，20 个分区目录）</td>
+            </tr>
+            <tr>
+              <td>merchant_daily_metric</td>
+              <td>输入 22,070 行（SUCCESS）→ 输出 160 行 = 20 天 × 8 品类，checks 全过</td>
+            </tr>
+            <tr>
+              <td>打包</td>
+              <td>mini_framework-0.1.0-py3-none-any.whl（约 20 KB）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">结果来自本地单机与合成数据，仅用于验证框架行为，不代表生产集群的绝对性能。</p>
+    </section>
+
+    <section id="api-tests" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">06 / API 与测试</p>
+        <h2>能被调用，也能被证明</h2>
+        <p class="section-sub">FastAPI 把同一个引擎暴露成异步作业接口，58 个 pytest 用例从算子一直测到 HTTP 层。</p>
+      </div>
+
+      <div class="eng-grid">
+        <div class="eng-panel">
+          <h3>REST API：异步提交 + 轮询</h3>
+          <ul class="check-list">
+            <li><strong>POST /v1/jobs</strong>：提交后立即返回 202 Accepted 与 Location；Spark 作业可能跑很久，不适合让 HTTP 同步等。</li>
+            <li><strong>Idempotency-Key</strong>：同一个 key 重复提交返回同一个 run_id，客户端超时重试不会重复起任务。</li>
+            <li><strong>GET /v1/jobs/{id}</strong>：状态机 PENDING → RUNNING → SUCCEEDED / FAILED。</li>
+            <li><strong>GET /v1/operators</strong>：返回已注册算子与参数元数据；<code>/health</code> 做健康检查。</li>
+          </ul>
+        </div>
+        <div class="eng-panel">
+          <h3>测试金字塔：58 个 pytest 用例</h3>
+          <ul class="check-list">
+            <li><strong>算子单测（14）</strong>：DataFrame 进、DataFrame 出，逐个断言结果。</li>
+            <li><strong>配置契约（12）</strong>：错字段、错类型、未知算子、YAML 坑都在编译期拦下。</li>
+            <li><strong>质量规则（7）</strong>：not_null / unique / accepted_values / range / row_count。</li>
+            <li><strong>注册中心（5）</strong>：注册、查表、重复注册与参数模型。</li>
+            <li><strong>引擎端到端（9）</strong>：真 CSV 进、Parquet 出，按 dt 分区。</li>
+            <li><strong>API（11）</strong>：202、Location、幂等键、422 校验与失败状态。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tradeoffs" class="case-section container">
+      <div class="case-section-head">
+        <p class="eyebrow">07 / 取舍与边界</p>
+        <h2>小，但把该做的选择说清楚</h2>
+      </div>
+
+      <div class="cards two optimization-cards">
+        <article class="card">
+          <div class="card-top"><span class="tag">取舍</span><span class="card-index">01</span></div>
+          <h3>配置为主，<code>sql</code> 做逃生舱</h3>
+          <p>常规清洗、关联、聚合用配置描述；复杂逻辑用 <code>sql</code> 算子写原生 SQL，通过 <code>{input}</code> 引用上游 DataFrame，不为了配置而配置。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">取舍</span><span class="card-index">02</span></div>
+          <h3>校验放在编译期</h3>
+          <p>算子存在吗？参数类型对吗？引用的 input 声明了吗？这些问题不启动 Spark 就能回答，错误配置在提交时直接 422，而不是运行到一半才炸。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">取舍</span><span class="card-index">03</span></div>
+          <h3>异步接口 + 幂等键</h3>
+          <p>作业提交返回 202 + <code>Location</code>，客户端轮询 <code>GET /v1/jobs/{id}</code>；<code>Idempotency-Key</code> 保证客户端超时重试不会重复起任务。</p>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag">边界</span><span class="card-index">04</span></div>
+          <h3>诚实的边界</h3>
+          <p>状态存在内存 <code>JobStore</code>，单进程线程池执行，没有鉴权、取消接口和血缘。生产化还要补：持久化状态、OAuth2 / mTLS / RBAC、<code>spark-submit</code> 或 Livy、schema 契约与 lineage。</p>
+        </article>
+      </div>
+
+      <div class="callout" style="margin-top: 24px;">
+        <div>
+          <p class="eyebrow">延伸阅读</p>
+          <h2>想看作生产向的完整案例？</h2>
+        </div>
+        <div>
+          <p>这个 Lab 刻意做小：约 700 行、只保留核心机制，方便把每个抽象讲清楚。完整版 <a href="/spark/">Spark 数据转换框架</a> 包含 DAG 编排、质量隔离区、数据实验台、120 万行 benchmark、32 个测试与 GitHub Actions CI。</p>
+          <p class="code-caption"><a href="/spark/">回到 Spark 数据转换框架案例 →</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="eyebrow">联系</p>
+        <h2>聊聊？</h2>
+        <p class="footer-sub">正在寻找数据平台 / AI 全栈工程师机会，欢迎联系。</p>
+      </div>
+      <div class="contact-links">
+        <a class="btn primary" href="mailto:leo.hongyc@gmail.com">邮件联系</a>
+        <a class="btn ghost" href="https://github.com/leohongyc-dotcom" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-copy">
+      <span>© 2026 <span data-site="name">Leo</span></span>
+      <span>FastAPI + Cloudflare Workers</span>
+    </div>
+  </footer>
+</body>
+</html>
